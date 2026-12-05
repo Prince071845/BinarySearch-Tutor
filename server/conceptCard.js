@@ -53,6 +53,7 @@ export const CANONICAL_SOLUTION_STEPS = Object.freeze([
     nextHigh: 8,
     outcome: 'search_right',
     explanation: '23 is less than 31, so discard indices 0 through 4 and set low = mid + 1 = 5.',
+    explanationHinglish: '23 target 31 se chhota hai, isliye indices 0 se 4 chhod kar low = mid + 1 = 5 kar do.',
   }),
   Object.freeze({
     step: 2,
@@ -67,6 +68,7 @@ export const CANONICAL_SOLUTION_STEPS = Object.freeze([
     nextHigh: 5,
     outcome: 'search_left',
     explanation: '38 is greater than 31, so discard indices 6 through 8 and set high = mid - 1 = 5.',
+    explanationHinglish: '38 target 31 se bada hai, isliye indices 6 se 8 chhod kar high = mid - 1 = 5 kar do.',
   }),
   Object.freeze({
     step: 3,
@@ -81,6 +83,7 @@ export const CANONICAL_SOLUTION_STEPS = Object.freeze([
     nextHigh: 5,
     outcome: 'found',
     explanation: '31 matches the target. Stop searching: found at index 5 after 3 inspections.',
+    explanationHinglish: '31 target se match ho gaya! Search yahan rukti hai: 3 checks ke baad index 5 par mil gaya.',
   }),
 ]);
 
@@ -94,8 +97,17 @@ export const CANONICAL_SOLUTION_TEXT =
   'Step 3: (low=5, high=5, mid=5, a[5]=31 == 31 → found). ' +
   'Target 31 is found at index 5 after 3 middle elements are inspected.';
 
+export const CANONICAL_SOLUTION_TEXT_HINGLISH =
+  'Step 1: (low=0, high=8, mid=4, a[4]=23 < 31 → low=5). ' +
+  'Step 2: (low=5, high=8, mid=6, a[6]=38 > 31 → high=5). ' +
+  'Step 3: (low=5, high=5, mid=5, a[5]=31 == 31 → mil gaya!). ' +
+  'Target 31 index 5 par mila, aur kul 3 middle elements inspect kiye gaye.';
+
 export const ABSENT_TARGET_NEXT_STEP =
   'Next, try tracing an absent target such as 25 on [3, 8, 12, 17, 23, 31, 38, 42, 56] and verify how the loop stops once low > high.';
+
+export const ABSENT_TARGET_NEXT_STEP_HINGLISH =
+  'Ab ek absent target (jaise 25) ko isi array [3, 8, 12, 17, 23, 31, 38, 42, 56] par trace karo aur dekho ki low > high hone par loop kaise rukta hai.';
 
 /**
  * Returns ONLY the non-spoiler problem statement and concept rules

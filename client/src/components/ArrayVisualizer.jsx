@@ -14,33 +14,35 @@ import {
   getVerifiedSolutionView,
   hasAnyScratchpadMark,
 } from '../utils/arrayState.js';
+import { getCopy } from '../utils/i18n.js';
 
 const POINTER_META = {
   low: {
     label: 'low',
-    fullLabel: 'Low bound',
-    buttonActive: 'bg-[#0369A1] text-white',
+    buttonActive: 'bg-[#0284C7] text-white shadow-xs',
     markerClass: 'bg-[#E0F2FE] text-[#075985] border border-[#7DD3FC]',
-    cellRing: 'border-dashed border-[#0369A1] bg-[#F0F9FF]',
+    cellRing:
+      'border-dashed border-2 border-[#0284C7] bg-[#E0F2FE]/60 text-[#0C4A6E] shadow-[0_2px_0_0_#7DD3FC]',
   },
   mid: {
     label: 'mid',
-    fullLabel: 'Midpoint',
-    buttonActive: 'bg-[#B45309] text-white',
+    buttonActive: 'bg-[#D97706] text-white shadow-xs',
     markerClass: 'bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D]',
-    cellRing: 'border-dashed border-[#B45309] bg-[#FFFBEB]',
+    cellRing:
+      'border-dashed border-2 border-[#D97706] bg-[#FEF3C7]/65 text-[#78350F] shadow-[0_2px_0_0_#FCD34D]',
   },
   high: {
     label: 'high',
-    fullLabel: 'High bound',
-    buttonActive: 'bg-[#4338CA] text-white',
-    markerClass: 'bg-[#E0E7FF] text-[#3730A3] border border-[#A5B4FC]',
-    cellRing: 'border-dashed border-[#4338CA] bg-[#EEF2FF]',
+    buttonActive: 'bg-[#2563EB] text-white shadow-xs',
+    markerClass: 'bg-[#DBEAFE] text-[#1E40AF] border border-[#93C5FD]',
+    cellRing:
+      'border-dashed border-2 border-[#2563EB] bg-[#DBEAFE]/65 text-[#1E3A8A] shadow-[0_2px_0_0_#93C5FD]',
   },
 };
 
 export default function ArrayVisualizer({
   session,
+  language = 'en',
   scratchpad,
   onTogglePointer,
   onClearScratchpad,
@@ -52,6 +54,7 @@ export default function ArrayVisualizer({
 }) {
   const [selectedPointer, setSelectedPointer] = useState('low');
   const cellRefs = useRef([]);
+  const t = getCopy(language);
 
   const array = session?.problem?.array ?? [];
   const target = session?.problem?.target ?? 31;
@@ -59,7 +62,7 @@ export default function ArrayVisualizer({
   const solutionView = getVerifiedSolutionView(session, activeStepIndex);
   const hasMarks = hasAnyScratchpadMark(scratchpad);
   const snippet = formatScratchpadSnippet(scratchpad, array);
-  const structureNote = !isEnded ? getScratchpadStructureNote(scratchpad) : null;
+  const hasInvertedBounds = !isEnded && Boolean(getScratchpadStructureNote(scratchpad));
 
   function handleCellClick(index) {
     if (isEnded || isSubmitting) return;
@@ -92,33 +95,40 @@ export default function ArrayVisualizer({
     }
   }
 
+  const activeStepExplanation =
+    solutionView.available && solutionView.step
+      ? language === 'hinglish'
+        ? solutionView.step.explanationHinglish || solutionView.step.explanation
+        : solutionView.step.explanation
+      : null;
+
   return (
     <section
       aria-labelledby="array-visualizer-heading"
-      className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5"
+      className="bg-white border border-[#CFE0EA] rounded-2xl p-4 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_28px_-18px_rgba(15,118,110,0.18)]"
     >
-      {/* Top Row: Problem Title & Always-Visible Target */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-slate-100">
+      {/* Top Row: Problem Title & Always-Visible Warm Amber Target */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E6F0F5]">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-500">
-            {solutionView.available
-              ? 'Verified solution replay · Engine state'
-              : 'Sorted array · Zero-indexed · 9 distinct elements'}
+          <p className="text-xs font-medium text-[#0F766E]">
+            {solutionView.available ? t.arrayKickerEnded : t.arrayKickerActive}
           </p>
           <h1
             id="array-visualizer-heading"
-            className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 [text-wrap:balance]"
+            className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-[#0F2942] [text-wrap:balance]"
           >
-            Trace binary search to locate the target
+            {solutionView.available ? t.arrayHeadingEnded : t.arrayHeading}
           </h1>
         </div>
 
         <div
-          className="flex items-baseline gap-2.5 shrink-0 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5"
+          className="flex items-baseline gap-2.5 shrink-0 bg-[#FFFBEB] border border-[#F59E0B] rounded-xl px-4 py-2 shadow-[0_2px_0_0_#FDE68A]"
           aria-label={`Target value ${target}`}
         >
-          <span className="text-xs font-medium text-slate-500">Target</span>
-          <span className="font-mono text-2xl font-semibold tabular-nums text-slate-900">
+          <span className="text-xs font-semibold text-[#92400E]">
+            {t.targetWord}
+          </span>
+          <span className="font-mono text-2xl font-semibold tabular-nums text-[#78350F]">
             {target}
           </span>
         </div>
@@ -126,8 +136,12 @@ export default function ArrayVisualizer({
 
       {/* Mode Toolbar: Scratchpad Pointer Picker (active) vs Solution Stepper (ended) */}
       {solutionView.available ? (
-        <div className="mt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-lg self-start" role="group" aria-label="Solution steps">
+        <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div
+            className="flex items-center gap-1 bg-[#EBF3F7] p-1 rounded-lg self-start"
+            role="group"
+            aria-label="Solution steps"
+          >
             {solutionView.steps.map((step, idx) => {
               const isActive = idx === solutionView.stepIndex;
               return (
@@ -136,13 +150,13 @@ export default function ArrayVisualizer({
                   type="button"
                   onClick={() => onSelectStep(idx)}
                   aria-pressed={isActive}
-                  className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
+                      ? 'bg-[#0F766E] text-white shadow-xs'
+                      : 'text-slate-700 hover:bg-white/80 hover:text-slate-900'
                   }`}
                 >
-                  Step {step.step}
+                  {t.stepLabel} {step.step}
                 </button>
               );
             })}
@@ -154,10 +168,10 @@ export default function ArrayVisualizer({
               onClick={() => onSelectStep(Math.max(0, solutionView.stepIndex - 1))}
               disabled={solutionView.stepIndex === 0}
               aria-label="Previous solution step"
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-[#CBDCE6] rounded-lg hover:bg-[#F2F8FB] hover:border-[#0F766E]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Previous
+              {t.prevStep}
             </button>
             <button
               type="button"
@@ -168,21 +182,21 @@ export default function ArrayVisualizer({
               }
               disabled={solutionView.stepIndex === solutionView.totalSteps - 1}
               aria-label="Next solution step"
-              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-[#CBDCE6] rounded-lg hover:bg-[#F2F8FB] hover:border-[#0F766E]/40 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Next
+              {t.nextStep}
               <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           </div>
         </div>
       ) : (
-        <div className="mt-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="mt-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="text-xs font-medium text-slate-600 whitespace-nowrap">
-              Scratchpad marker:
+              {t.scratchpadLabel}
             </span>
             <div
-              className="inline-flex items-center gap-1 bg-slate-100 p-1 rounded-lg"
+              className="inline-flex items-center gap-1 bg-[#EBF3F7] p-1 rounded-lg"
               role="group"
               aria-label="Select pointer type to place on array"
             >
@@ -196,10 +210,10 @@ export default function ArrayVisualizer({
                     disabled={isSubmitting}
                     aria-pressed={active}
                     onClick={() => setSelectedPointer(mode)}
-                    className={`px-3 py-1.5 text-xs font-mono font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
+                    className={`px-3 py-1.5 text-xs font-mono font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 ${
                       active
                         ? POINTER_META[mode].buttonActive
-                        : 'text-slate-700 hover:bg-white/70 hover:text-slate-900'
+                        : 'text-slate-700 hover:bg-white/80 hover:text-slate-900'
                     }`}
                   >
                     {POINTER_META[mode].label}
@@ -215,28 +229,28 @@ export default function ArrayVisualizer({
               type="button"
               disabled={!hasMarks || isSubmitting}
               onClick={() => onInsertSnippet(snippet)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] rounded-lg hover:bg-[#CCFBF1] disabled:bg-white disabled:text-slate-400 disabled:border-slate-200 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <CornerDownLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              Insert into answer
+              {t.insertIntoAnswer}
             </button>
             <button
               type="button"
               disabled={!hasMarks || isSubmitting}
               onClick={() => onPinStep(snippet)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white border border-[#CBDCE6] rounded-lg hover:bg-[#F2F8FB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Pin className="w-3.5 h-3.5" aria-hidden="true" />
-              Pin note
+              {t.pinNote}
             </button>
             <button
               type="button"
               disabled={!hasMarks || isSubmitting}
               onClick={onClearScratchpad}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-slate-200 rounded-lg hover:text-slate-900 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 bg-white border border-[#CBDCE6] rounded-lg hover:text-slate-900 hover:bg-[#F2F8FB] disabled:opacity-40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              Clear marks
+              {t.clearMarks}
             </button>
           </div>
         </div>
@@ -262,44 +276,50 @@ export default function ArrayVisualizer({
               solutionView,
             });
 
-            let boxStyle = 'border-slate-200 bg-white text-slate-900 hover:border-slate-400';
+            let boxStyle =
+              'border-[#CBDCE6] bg-[#F8FBFD] text-[#0F2942] shadow-[0_2px_0_0_#CBDCE6] hover:bg-white hover:border-[#0F766E] hover:-translate-y-0.5';
+
             if (cell.mode === 'solution') {
               if (cell.isFound) {
-                boxStyle = 'border-[#047857] bg-[#ECFDF5] text-[#064E3B] ring-1 ring-[#047857]/30';
+                boxStyle =
+                  'border-2 border-[#059669] bg-[#ECFDF5] text-[#064E3B] shadow-[0_2px_0_0_#6EE7B7]';
               } else if (cell.isMid) {
-                boxStyle = 'border-[#B45309] bg-[#FFFBEB] text-[#78350F]';
+                boxStyle =
+                  'border-2 border-[#D97706] bg-[#FFFBEB] text-[#78350F] shadow-[0_2px_0_0_#FCD34D]';
               } else if (cell.eliminated) {
-                boxStyle = 'border-dashed border-slate-200 bg-slate-50/70 text-slate-400';
+                boxStyle =
+                  'border-dashed border-[#D6E3EB] bg-slate-50/70 text-slate-400';
               } else if (cell.markers.includes('low')) {
-                boxStyle = 'border-[#0369A1] bg-[#F0F9FF] text-slate-900';
+                boxStyle =
+                  'border-2 border-[#0284C7] bg-[#F0F9FF] text-[#0C4A6E] shadow-[0_2px_0_0_#7DD3FC]';
               } else if (cell.markers.includes('high')) {
-                boxStyle = 'border-[#4338CA] bg-[#EEF2FF] text-slate-900';
+                boxStyle =
+                  'border-2 border-[#2563EB] bg-[#EFF6FF] text-[#1E3A8A] shadow-[0_2px_0_0_#93C5FD]';
               } else {
-                boxStyle = 'border-slate-300 bg-white text-slate-900';
+                boxStyle =
+                  'border-[#94B4C6] bg-white text-[#0F2942] shadow-[0_2px_0_0_#CBDCE6]';
               }
             } else if (cell.hasScratchpadMark) {
               if (cell.markers.includes('mid')) {
-                boxStyle = `${POINTER_META.mid.cellRing} text-slate-900`;
+                boxStyle = POINTER_META.mid.cellRing;
               } else if (cell.markers.includes('low')) {
-                boxStyle = `${POINTER_META.low.cellRing} text-slate-900`;
+                boxStyle = POINTER_META.low.cellRing;
               } else if (cell.markers.includes('high')) {
-                boxStyle = `${POINTER_META.high.cellRing} text-slate-900`;
+                boxStyle = POINTER_META.high.cellRing;
               }
             }
 
             return (
               <div key={index} className="flex flex-col items-center">
-                {/* Index header */}
                 <span
                   aria-hidden="true"
-                  className={`font-mono text-[11px] tabular-nums mb-1.5 ${
-                    cell.eliminated ? 'text-slate-300' : 'text-slate-500'
+                  className={`font-mono text-[11px] font-medium tabular-nums mb-1.5 ${
+                    cell.eliminated ? 'text-slate-300' : 'text-[#4B6B7F]'
                   }`}
                 >
                   [{index}]
                 </span>
 
-                {/* Interactive box (button during active run, static inspectable tile after run ends) */}
                 {cell.mode === 'scratchpad' ? (
                   <button
                     ref={(el) => {
@@ -313,7 +333,7 @@ export default function ArrayVisualizer({
                     aria-pressed={cell.markers.includes(selectedPointer)}
                     data-index={index}
                     data-markers={cell.markers.join(',')}
-                    className={`w-full min-h-[52px] sm:min-h-[58px] rounded-lg border font-mono text-base sm:text-lg font-semibold tabular-nums flex items-center justify-center transition-colors duration-150 cursor-pointer disabled:cursor-not-allowed ${boxStyle}`}
+                    className={`w-full min-h-[54px] sm:min-h-[60px] rounded-xl border font-mono text-base sm:text-lg font-semibold tabular-nums flex items-center justify-center transition-[transform,colors,border-color,background-color] duration-150 cursor-pointer disabled:cursor-not-allowed ${boxStyle}`}
                   >
                     {value}
                   </button>
@@ -328,29 +348,28 @@ export default function ArrayVisualizer({
                     data-index={index}
                     data-markers={cell.markers.join(',')}
                     data-eliminated={cell.eliminated ? 'true' : 'false'}
-                    className={`w-full min-h-[52px] sm:min-h-[58px] rounded-lg border font-mono text-base sm:text-lg font-semibold tabular-nums flex items-center justify-center transition-colors duration-150 ${boxStyle}`}
+                    className={`w-full min-h-[54px] sm:min-h-[60px] rounded-xl border font-mono text-base sm:text-lg font-semibold tabular-nums flex items-center justify-center transition-colors duration-150 ${boxStyle}`}
                   >
                     {value}
                   </div>
                 )}
 
-                {/* Pointer marker slot beneath cell (fixed min-height prevents layout shift) */}
                 <div className="mt-2 min-h-[24px] flex flex-wrap justify-center gap-1">
                   {cell.markers.map((marker) => (
                     <span
                       key={marker}
-                      className={`px-1.5 py-0.5 text-[10px] font-mono font-medium rounded leading-none ${
+                      className={`px-1.5 py-0.5 text-[10px] font-mono font-semibold rounded leading-none ${
                         cell.isFound && marker === 'mid'
                           ? 'bg-[#D1FAE5] text-[#065F46] border border-[#6EE7B7]'
                           : POINTER_META[marker].markerClass
                       }`}
                     >
-                      {cell.isFound && marker === 'mid' ? 'mid · found' : marker}
+                      {cell.isFound && marker === 'mid' ? t.midFound : marker}
                     </span>
                   ))}
                   {cell.mode === 'solution' && cell.eliminated && (
                     <span className="text-[10px] text-slate-400 leading-none pt-0.5">
-                      skipped
+                      {t.skipped}
                     </span>
                   )}
                 </div>
@@ -360,15 +379,15 @@ export default function ArrayVisualizer({
         </div>
       </div>
 
-      {/* Footer Info Line: Neutral draft note (active) vs Verified step math (ended) */}
+      {/* Footer Info Line: Neutral draft note (active) vs Verified step math + bilingual explanation (ended) */}
       {solutionView.available && solutionView.step ? (
         <div
-          className="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700"
+          className="mt-4 pt-3.5 border-t border-[#E6F0F5] space-y-1.5 text-xs text-slate-700"
           aria-live="polite"
         >
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono tabular-nums">
-            <span className="font-semibold text-slate-900">
-              Step {solutionView.step.step} of {solutionView.totalSteps}
+            <span className="font-semibold text-[#0F2942]">
+              {t.stepLabel} {solutionView.step.step}/{solutionView.totalSteps}
             </span>
             <span aria-hidden="true" className="text-slate-300">·</span>
             <span>
@@ -382,34 +401,39 @@ export default function ArrayVisualizer({
             <span
               className={
                 solutionView.step.outcome === 'found'
-                  ? 'font-semibold text-[#047857]'
-                  : 'font-semibold text-[#0369A1]'
+                  ? 'font-semibold text-[#059669]'
+                  : 'font-semibold text-[#0F766E]'
               }
             >
-              {solutionView.step.update}
+              {solutionView.step.outcome === 'found'
+                ? t.foundIdx5
+                : solutionView.step.update}
             </span>
           </div>
+          {activeStepExplanation && (
+            <p className="text-[13px] text-slate-700">{activeStepExplanation}</p>
+          )}
         </div>
       ) : (
-        <div className="mt-4 pt-3.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-500">
+        <div className="mt-4 pt-3.5 border-t border-[#E6F0F5] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
           <p>
-            Click any index to place or toggle your draft{' '}
-            <span className="font-mono text-slate-700">{selectedPointer}</span>{' '}
-            marker (keyboard shortcuts: <span className="font-mono">L</span>,{' '}
-            <span className="font-mono">M</span>,{' '}
-            <span className="font-mono">H</span>, arrows). Draft marks are private to your thought process and are not checked until you submit.
+            {t.helperBefore}{' '}
+            <span className="font-mono font-semibold text-[#0F2942]">
+              {selectedPointer}
+            </span>{' '}
+            {t.helperAfter}
           </p>
           {hasMarks && (
-            <span className="font-mono text-slate-700 tabular-nums shrink-0">
-              Draft: {snippet}
+            <span className="font-mono font-medium text-[#0F766E] tabular-nums shrink-0">
+              {t.draftPrefix} {snippet}
             </span>
           )}
         </div>
       )}
 
-      {structureNote && (
-        <p className="mt-2 text-xs text-[#92400E]" role="note">
-          {structureNote}
+      {hasInvertedBounds && (
+        <p className="mt-2 text-xs font-medium text-[#B45309]" role="note">
+          {t.lowGreaterHighNote}
         </p>
       )}
     </section>

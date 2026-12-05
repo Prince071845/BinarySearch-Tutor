@@ -12,6 +12,7 @@ import {
   MAX_INPUT_LENGTH,
   applyTurn,
   createSessionState,
+  normalizeLanguage,
   resetSessionState,
   sanitizeScratchpad,
   toClientSession,
@@ -50,10 +51,11 @@ export function createApiRouter(options = {}) {
     res.json({ status: 'ok' });
   });
 
-  router.post('/session', (_req, res) => {
+  router.post('/session', (req, res) => {
     pruneSessions(sessions);
     const id = crypto.randomUUID();
-    const session = createSessionState(id);
+    const language = normalizeLanguage(req.body?.language);
+    const session = createSessionState(id, Date.now(), language);
     sessions.set(id, session);
     res.status(201).json({ session: toClientSession(session) });
   });
@@ -123,6 +125,10 @@ export function createApiRouter(options = {}) {
     }
 
     const scratchpad = sanitizeScratchpad(body.scratchpad);
+    const requestedLanguage =
+      body.language !== undefined
+        ? normalizeLanguage(body.language)
+        : normalizeLanguage(session.language);
 
     inFlight.add(sessionId);
     try {
@@ -140,6 +146,7 @@ export function createApiRouter(options = {}) {
         inputText: messageText,
         requestAction: rawAction,
         scratchpad,
+        language: requestedLanguage,
       });
 
       const applied = applyTurn(current, {
@@ -152,6 +159,7 @@ export function createApiRouter(options = {}) {
         mode: result.mode,
         fallbackReason: result.fallbackReason,
         scratchpad,
+        language: requestedLanguage,
       });
 
       sessions.set(sessionId, applied.session);
@@ -163,6 +171,7 @@ export function createApiRouter(options = {}) {
           action: applied.decision.action,
           badge: applied.decision.badge,
           mode: result.mode,
+          language: requestedLanguage,
           fallbackReason: result.mode === 'fallback' ? 'Fallback mode active' : null,
         },
       });
@@ -181,10 +190,15 @@ export function createApiRouter(options = {}) {
     if (!isValidSessionId(sessionId)) {
       return res.status(400).json({ error: 'Invalid session identifier.' });
     }
+    const prev = sessions.get(sessionId);
+    const language =
+      req.body?.language !== undefined
+        ? normalizeLanguage(req.body.language)
+        : normalizeLanguage(prev?.language);
     sessions.delete(sessionId);
     pruneSessions(sessions);
     const newId = crypto.randomUUID();
-    const fresh = resetSessionState(newId);
+    const fresh = resetSessionState(newId, Date.now(), language);
     sessions.set(newId, fresh);
     return res.json({ session: toClientSession(fresh) });
   });

@@ -79,11 +79,17 @@ export function buildTurnPrompt({
   allowedPlan,
   scratchpad = null,
   retryReason = null,
+  language = 'en',
 }) {
   const safeInput = sanitizeForPrompt(inputText);
   const actionMapLines = Object.entries(allowedPlan.actions)
     .map(([cat, act]) => `  - ${cat} => ${act}`)
     .join('\n');
+
+  const languageDirective =
+    language === 'hinglish'
+      ? 'RESPONSE LANGUAGE: Hinglish (friendly, encouraging Romanized Hindi mixed with standard English CS terms like low, high, mid, index, array, floor, target — do NOT use Devanagari script). Keep the JSON "category" field strictly as the English enum value; write "message", "evidence", "gaps", "misconception", and "nextStep" in natural Hinglish.'
+      : 'RESPONSE LANGUAGE: Clear, friendly, concise English.';
 
   const scratchpadNote = scratchpad
     ? `Optional learner array scratchpad marks submitted alongside text (self-selected draft only; do NOT assume complete trace from these alone): low=${scratchpad.low ?? 'unset'}, mid=${scratchpad.mid ?? 'unset'}, high=${scratchpad.high ?? 'unset'}.`
@@ -98,6 +104,7 @@ export function buildTurnPrompt({
     `- Current turn number: ${allowedPlan.turnNumber} of ${session.maxTurns}`,
     `- Hints already used: ${session.hintsUsed} of ${session.maxHints}`,
     `- Clarification already used: ${session.clarificationUsed ? 'yes' : 'no'}`,
+    `- ${languageDirective}`,
     '',
     'ALLOWED ACTION BY CATEGORY FOR THIS TURN (enforced by server):',
     actionMapLines,

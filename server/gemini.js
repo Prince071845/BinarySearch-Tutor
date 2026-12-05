@@ -24,6 +24,7 @@ import { SYSTEM_INSTRUCTION, buildTurnPrompt } from './prompt.js';
 import {
   VALID_CATEGORIES,
   getAllowedActionsForNextTurn,
+  normalizeLanguage,
   resolveTurnDecision,
 } from './tutorEngine.js';
 
@@ -182,7 +183,11 @@ export function createTutorService(options = {}) {
     inputText = '',
     requestAction = 'submit',
     scratchpad = null,
+    language,
   }) {
+    const activeLanguage =
+      language !== undefined ? normalizeLanguage(language) : normalizeLanguage(session?.language);
+    const isHi = activeLanguage === 'hinglish';
     const trimmed = typeof inputText === 'string' ? inputText.trim() : '';
 
     // 1. Explicit Show Solution button — deterministic solution end.
@@ -193,8 +198,12 @@ export function createTutorService(options = {}) {
       });
       const fallbackGap =
         session.observedGaps.length > 0
-          ? `Based on your earlier turn(s), review: ${session.observedGaps.slice(0, 2).join('; ')}.`
-          : 'You opened the full solution directly. Walk through each row of the table below to see how the range halves.';
+          ? isHi
+            ? `Aapke pichhle turn(s) ke hisaab se in points ko dekho: ${session.observedGaps.slice(0, 2).join('; ')}.`
+            : `Based on your earlier turn(s), review: ${session.observedGaps.slice(0, 2).join('; ')}.`
+          : isHi
+            ? 'Aapne seedha poora solution khol liya. Neeche diye gaye table ke har row ko step-by-step dekho ki range kaise aadhi hoti hai.'
+            : 'You opened the full solution directly. Walk through each row of the table below to see how the range halves.';
       return {
         decision,
         evaluation: {
@@ -205,8 +214,12 @@ export function createTutorService(options = {}) {
           message: fallbackGap,
           nextStep:
             session.observedGaps.length > 0
-              ? `Start a new run and focus on: ${session.observedGaps[0].toLowerCase()}.`
-              : 'Start a new run and compute the first midpoint with floor((low + high) / 2) before opening the solution.',
+              ? isHi
+                ? `Naya run shuru karo aur is par focus karo: ${session.observedGaps[0]}.`
+                : `Start a new run and focus on: ${session.observedGaps[0].toLowerCase()}.`
+              : isHi
+                ? 'Naya run shuru karo aur solution kholne se pehle floor((low + high) / 2) se pehla midpoint khud nikaalo.'
+                : 'Start a new run and compute the first midpoint with floor((low + high) / 2) before opening the solution.',
         },
         tutorMessage: fallbackGap,
         gapExplanation: fallbackGap,
@@ -227,16 +240,23 @@ export function createTutorService(options = {}) {
         effectiveCategory: 'empty',
         gaps: session.observedGaps,
         previousMessages: session.messages,
+        language: activeLanguage,
       });
       return {
         decision,
         evaluation: {
           category: 'incorrect',
           evidence: [],
-          gaps: ['Submitted an empty response with no trace'],
+          gaps: [
+            isHi
+              ? 'Bina trace ke khaali answer submit kiya gaya'
+              : 'Submitted an empty response with no trace',
+          ],
           misconception: '',
           message: safeMsg,
-          nextStep: 'Write out each step starting from low = 0, high = 8, and mid = floor((low + high) / 2).',
+          nextStep: isHi
+            ? 'low = 0, high = 8 aur mid = floor((low + high) / 2) se shuru karke har step likho.'
+            : 'Write out each step starting from low = 0, high = 8, and mid = floor((low + high) / 2).',
         },
         tutorMessage: safeMsg,
         gapExplanation: decision.action === 'solution' ? safeMsg : '',
@@ -258,6 +278,7 @@ export function createTutorService(options = {}) {
       inputText: trimmed,
       allowedPlan,
       scratchpad,
+      language: activeLanguage,
     });
 
     let lastFailureReason = null;
@@ -277,7 +298,9 @@ export function createTutorService(options = {}) {
                 inputText: trimmed,
                 allowedPlan,
                 scratchpad,
-                retryReason: 'Your previous output was not valid JSON matching the schema. Return valid JSON only.',
+                language: activeLanguage,
+                retryReason:
+                  'Your previous output was not valid JSON matching the schema. Return valid JSON only.',
               })
         );
         const validation = validateGeminiResponse(rawText);
@@ -289,7 +312,7 @@ export function createTutorService(options = {}) {
       } catch (err) {
         if (err && err.code === 'MISSING_API_KEY') {
           lastFailureReason = 'missing_api_key';
-          break; // Don't waste a retry when key is completely absent
+          break;
         }
         lastFailureReason = classifyProviderError(err);
       }
@@ -297,7 +320,7 @@ export function createTutorService(options = {}) {
 
     // Fallback to deterministic rule-based mode on provider/JSON failure
     if (!parsedData) {
-      const fbEval = evaluateWithFallback(trimmed, session);
+      const fbEval = evaluateWithFallback(trimmed, session, activeLanguage);
       if (isHardInjection) fbEval.category = 'injection';
       else if (isHardSolutionPhrase) fbEval.category = 'solution_request';
 
@@ -311,6 +334,7 @@ export function createTutorService(options = {}) {
         effectiveCategory: decision.effectiveCategory,
         gaps: fbEval.gaps,
         previousMessages: session.messages,
+        language: activeLanguage,
       });
 
       return {
@@ -363,6 +387,7 @@ export function createTutorService(options = {}) {
             inputText: trimmed,
             allowedPlan,
             scratchpad,
+            language: activeLanguage,
             retryReason: `${violationNote} Keep category "${finalCategory}" and write a safe "${decision.action}" message with zero spoilers.`,
           })
         );
@@ -386,6 +411,7 @@ export function createTutorService(options = {}) {
           effectiveCategory: decision.effectiveCategory,
           gaps: parsedData.gaps,
           previousMessages: session.messages,
+          language: activeLanguage,
         });
       }
     }

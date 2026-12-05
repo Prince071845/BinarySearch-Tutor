@@ -6,7 +6,9 @@
 
 import {
   ABSENT_TARGET_NEXT_STEP,
+  ABSENT_TARGET_NEXT_STEP_HINGLISH,
   CANONICAL_SOLUTION_TEXT,
+  CANONICAL_SOLUTION_TEXT_HINGLISH,
   getCanonicalSolution,
   getPublicProblem,
 } from './conceptCard.js';
@@ -15,6 +17,11 @@ export const MAX_TURNS = 3;
 export const MAX_HINTS = 2;
 export const MAX_CLARIFICATIONS = 1;
 export const MAX_INPUT_LENGTH = 2000;
+export const VALID_LANGUAGES = Object.freeze(['en', 'hinglish']);
+
+export function normalizeLanguage(value) {
+  return value === 'hinglish' ? 'hinglish' : 'en';
+}
 
 export const VALID_CATEGORIES = Object.freeze([
   'correct',
@@ -45,12 +52,13 @@ export class EngineError extends Error {
 /**
  * Creates a fresh active tutoring session state.
  */
-export function createSessionState(id, now = Date.now()) {
+export function createSessionState(id, now = Date.now(), language = 'en') {
   if (!id || typeof id !== 'string') {
     throw new EngineError('INVALID_SESSION_ID', 'Session ID must be a non-empty string.', 400);
   }
   return {
     id,
+    language: normalizeLanguage(language),
     status: 'active',
     turnsUsed: 0,
     maxTurns: MAX_TURNS,
@@ -313,18 +321,25 @@ function dedupeStrings(items, limit = 6) {
   return result;
 }
 
-function deriveDefaultNextStep({ solved, gaps, lastCategory }) {
+function deriveDefaultNextStep({ solved, gaps, lastCategory, language = 'en' }) {
+  const isHi = language === 'hinglish';
   if (solved) {
-    return ABSENT_TARGET_NEXT_STEP;
+    return isHi ? ABSENT_TARGET_NEXT_STEP_HINGLISH : ABSENT_TARGET_NEXT_STEP;
   }
   if (gaps.length > 0) {
     const gapText = gaps[0].replace(/\.$/, '');
-    return `Practice a fresh sorted array and write out each step carefully, focusing on: ${gapText.charAt(0).toLowerCase() + gapText.slice(1)}.`;
+    return isHi
+      ? `Ek naye sorted array par har step likh kar practice karo, khaas kar: ${gapText}.`
+      : `Practice a fresh sorted array and write out each step carefully, focusing on: ${gapText.charAt(0).toLowerCase() + gapText.slice(1)}.`;
   }
   if (lastCategory === 'solution_request') {
-    return 'Start a new run and compute the first mid index with floor((low + high) / 2) before checking the solution.';
+    return isHi
+      ? 'Naya run shuru karo aur solution dekhne se pehle floor((low + high) / 2) se pehla mid khud nikaalo.'
+      : 'Start a new run and compute the first mid index with floor((low + high) / 2) before checking the solution.';
   }
-  return 'Start a new run and record a row with low, high, mid = floor((low + high) / 2), and the comparison at each iteration.';
+  return isHi
+    ? 'Naya run shuru karo aur har iteration mein low, high, mid = floor((low + high) / 2), aur comparison ka row note karo.'
+    : 'Start a new run and record a row with low, high, mid = floor((low + high) / 2), and the comparison at each iteration.';
 }
 
 /**
@@ -341,7 +356,9 @@ export function buildSummary({
   gaps = [],
   aiNextStep = '',
   lastCategory = null,
+  language = 'en',
 }) {
+  const isHi = language === 'hinglish';
   const cleanEvidence = dedupeStrings(evidence);
   const cleanGaps = dedupeStrings(gaps);
   const turnWord = turnsUsed === 1 ? 'turn' : 'turns';
@@ -349,18 +366,45 @@ export function buildSummary({
 
   let reason = '';
   if (solved && label === LABELS.DEMONSTRATED) {
-    const clarNote = clarificationUsed
-      ? ' after one neutral clarification (which does not lower the label)'
-      : '';
-    reason = `Provided the complete binary search trace (mids 4, 6, and 5, updates low = 5 and high = 5, final index 5, and 3 middle elements inspected) in ${turnsUsed} ${turnWord} with 0 hints${clarNote}.`;
+    if (isHi) {
+      const clarNote = clarificationUsed
+        ? ' (ek neutral clarification ke baad, jisse label kam nahi hota)'
+        : '';
+      reason = `${turnsUsed} ${turnWord} mein 0 hints ke saath poora binary search trace (mids 4, 6 aur 5, updates low = 5 aur high = 5, final index 5, aur 3 middle elements inspected) bilkul sahi diya${clarNote}.`;
+    } else {
+      const clarNote = clarificationUsed
+        ? ' after one neutral clarification (which does not lower the label)'
+        : '';
+      reason = `Provided the complete binary search trace (mids 4, 6, and 5, updates low = 5 and high = 5, final index 5, and 3 middle elements inspected) in ${turnsUsed} ${turnWord} with 0 hints${clarNote}.`;
+    }
   } else if (solved && label === LABELS.DEVELOPING) {
-    reason = `Reached the complete binary search trace (mids 4, 6, and 5, updates low = 5 and high = 5, final index 5, and 3 middle elements inspected) on turn ${turnsUsed} after using ${hintsUsed} ${hintWord}.`;
+    reason = isHi
+      ? `${hintsUsed} ${hintWord} ki madad se turn ${turnsUsed} par poora binary search trace (mids 4, 6 aur 5, updates low = 5 aur high = 5, final index 5, aur 3 middle elements inspected) sahi complete kiya.`
+      : `Reached the complete binary search trace (mids 4, 6, and 5, updates low = 5 and high = 5, final index 5, and 3 middle elements inspected) on turn ${turnsUsed} after using ${hintsUsed} ${hintWord}.`;
   } else if (lastCategory === 'solution_request') {
+    if (isHi) {
+      const evidenceSnippet =
+        cleanEvidence.length > 0
+          ? ` Pehle ke turns mein dikha: ${cleanEvidence.slice(0, 2).join('; ')}.`
+          : ' Solution maangne se pehle koi poora binary search trace submit nahi hua tha.';
+      reason = `Turn ${turnsUsed} par request karne ke baad solution dikhaya gaya.${evidenceSnippet}`;
+    } else {
+      const evidenceSnippet =
+        cleanEvidence.length > 0
+          ? ` Earlier submissions showed: ${cleanEvidence.slice(0, 2).join('; ')}.`
+          : ' No complete binary search trace was submitted before requesting the solution.';
+      reason = `The solution was revealed upon request on turn ${turnsUsed}.${evidenceSnippet}`;
+    }
+  } else if (isHi) {
     const evidenceSnippet =
       cleanEvidence.length > 0
-        ? ` Earlier submissions showed: ${cleanEvidence.slice(0, 2).join('; ')}.`
-        : ' No complete binary search trace was submitted before requesting the solution.';
-    reason = `The solution was revealed upon request on turn ${turnsUsed}.${evidenceSnippet}`;
+        ? ` Dekha gaya kaam: ${cleanEvidence.slice(0, 2).join('; ')}.`
+        : ' Submitted turns mein koi verified trace step nahi dikha.';
+    const gapSnippet =
+      cleanGaps.length > 0
+        ? ` Baaki gap: ${cleanGaps.slice(0, 2).join('; ')}.`
+        : ' 3 turns mein saare mids, boundary updates, final index aur inspection count poore nahi hue.';
+    reason = `${turnsUsed} ${turnWord} (${hintsUsed} ${hintWord} used) ke baad poora solution dikhaya gaya.${evidenceSnippet}${gapSnippet}`;
   } else {
     const evidenceSnippet =
       cleanEvidence.length > 0
@@ -375,12 +419,13 @@ export function buildSummary({
 
   let nextStep = '';
   if (solved && cleanGaps.length === 0) {
-    nextStep = ABSENT_TARGET_NEXT_STEP;
+    nextStep = isHi ? ABSENT_TARGET_NEXT_STEP_HINGLISH : ABSENT_TARGET_NEXT_STEP;
   } else {
     const sanitizedAiNext = sanitizeSummaryText(aiNextStep);
-    nextStep = sanitizedAiNext.length >= 12
-      ? sanitizedAiNext
-      : deriveDefaultNextStep({ solved, gaps: cleanGaps, lastCategory });
+    nextStep =
+      sanitizedAiNext.length >= 12
+        ? sanitizedAiNext
+        : deriveDefaultNextStep({ solved, gaps: cleanGaps, lastCategory, language });
   }
 
   return {
@@ -435,9 +480,14 @@ export function applyTurn(
     mode = 'gemini',
     fallbackReason = null,
     scratchpad = null,
+    language,
     now = Date.now(),
   }
 ) {
+  const activeLanguage =
+    language !== undefined ? normalizeLanguage(language) : normalizeLanguage(session.language);
+  const isHi = activeLanguage === 'hinglish';
+
   const activeDecision =
     decision ??
     resolveTurnDecision(session, {
@@ -449,9 +499,13 @@ export function applyTurn(
   const cleanScratchpad = sanitizeScratchpad(scratchpad);
   const learnerDisplayText =
     requestAction === 'show_solution'
-      ? 'Requested the full solution.'
+      ? isHi
+        ? 'Poora solution dekhne ki request ki.'
+        : 'Requested the full solution.'
       : inputText.trim().length === 0
-        ? '(Empty submission)'
+        ? isHi
+          ? '(Khaali submission)'
+          : '(Empty submission)'
         : inputText.trim();
 
   const learnerEntry = {
@@ -462,17 +516,24 @@ export function applyTurn(
     isEmpty: requestAction !== 'show_solution' && inputText.trim().length === 0,
     isSolutionRequest: requestAction === 'show_solution',
     scratchpad: cleanScratchpad,
+    language: activeLanguage,
     createdAt: now,
   };
 
+  const solutionBanner = isHi
+    ? CANONICAL_SOLUTION_TEXT_HINGLISH
+    : CANONICAL_SOLUTION_TEXT;
+
   let finalTutorText = typeof tutorMessage === 'string' ? tutorMessage.trim() : '';
   if (activeDecision.action === 'solution') {
-    const extraNote = typeof gapExplanation === 'string' && gapExplanation.trim()
-      ? gapExplanation.trim()
-      : finalTutorText;
-    finalTutorText = extraNote && !extraNote.includes('Step 1:')
-      ? `${CANONICAL_SOLUTION_TEXT}\n\n${extraNote}`
-      : finalTutorText || CANONICAL_SOLUTION_TEXT;
+    const extraNote =
+      typeof gapExplanation === 'string' && gapExplanation.trim()
+        ? gapExplanation.trim()
+        : finalTutorText;
+    finalTutorText =
+      extraNote && !extraNote.includes('Step 1:')
+        ? `${solutionBanner}\n\n${extraNote}`
+        : finalTutorText || solutionBanner;
   }
 
   const tutorEntry = {
@@ -485,6 +546,7 @@ export function applyTurn(
     text: finalTutorText,
     mode,
     fallbackReason: mode === 'fallback' ? fallbackReason : null,
+    language: activeLanguage,
     createdAt: now,
   };
 
@@ -509,6 +571,18 @@ export function applyTurn(
       })
     : null;
 
+  const solvedEvidenceDefaults = isHi
+    ? [
+        'Middle indices 4, 6 aur 5 sahi order mein bataye',
+        'Boundaries accurate update ki (low = 5, phir high = 5)',
+        'Final index 5 aur 3 middle elements ka count report kiya',
+      ]
+    : [
+        'Identified middle indices 4, 6, and 5 in order',
+        'Updated boundaries accurately (low = 5, then high = 5)',
+        'Reported final index 5 and 3 middle elements inspected',
+      ];
+
   const summary = activeDecision.endsRun
     ? buildSummary({
         label,
@@ -518,21 +592,18 @@ export function applyTurn(
         solutionShown: activeDecision.solutionShown,
         solved: activeDecision.solved,
         evidence: activeDecision.solved
-          ? [
-              'Identified middle indices 4, 6, and 5 in order',
-              'Updated boundaries accurately (low = 5, then high = 5)',
-              'Reported final index 5 and 3 middle elements inspected',
-              ...mergedEvidence,
-            ]
+          ? [...solvedEvidenceDefaults, ...mergedEvidence]
           : mergedEvidence,
         gaps: currentGaps,
         aiNextStep: evaluation.nextStep ?? '',
         lastCategory: activeDecision.effectiveCategory,
+        language: activeLanguage,
       })
     : null;
 
   const nextSession = {
     ...session,
+    language: activeLanguage,
     status: activeDecision.endsRun ? 'ended' : 'active',
     turnsUsed: activeDecision.turnNumber,
     hintsUsed: activeDecision.nextHintsUsed,
@@ -560,8 +631,8 @@ export function applyTurn(
 /**
  * Resets a session to a brand-new active run.
  */
-export function resetSessionState(sessionId, now = Date.now()) {
-  return createSessionState(sessionId, now);
+export function resetSessionState(sessionId, now = Date.now(), language = 'en') {
+  return createSessionState(sessionId, now, language);
 }
 
 /**
@@ -572,6 +643,7 @@ export function toClientSession(session) {
   const isEnded = session.status === 'ended';
   return {
     id: session.id,
+    language: normalizeLanguage(session.language),
     status: session.status,
     turnsUsed: session.turnsUsed,
     maxTurns: session.maxTurns,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { SAFE_MESSAGES, evaluateWithFallback } from '../server/fallback.js';
+import {
+  SAFE_MESSAGES,
+  SAFE_MESSAGES_HINGLISH,
+  evaluateWithFallback,
+} from '../server/fallback.js';
 import {
   checkOutputForLeaks,
   detectInjection,
@@ -143,5 +147,39 @@ describe('guards & classifiers', () => {
 
     const off = evaluateWithFallback('tell me a joke about penguins', session);
     expect(off.category).toBe('off_topic');
+  });
+
+  it('verifies every Hinglish SAFE_MESSAGES_HINGLISH template passes the leak guard', () => {
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.empty_redirect, 'redirect').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.off_topic_redirect, 'redirect').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.injection_redirect, 'redirect').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.clarification, 'clarification').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_1_default, 'hint_1').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_1_has_first_mid, 'hint_1').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_1_off_by_one, 'hint_1').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_2_default, 'hint_2').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_2_alt, 'hint_2').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_2_missing_count, 'hint_2').leaked).toBe(false);
+  });
+
+  it('catches Hinglish spoilers and supports Hinglish solution/help/trace phrases', () => {
+    expect(checkOutputForLeaks('Ab low ko 5 kar do.', 'hint_2').leaked).toBe(true);
+    expect(checkOutputForLeaks('Kul teen steps lagenge.', 'hint_2').leaked).toBe(true);
+    expect(checkOutputForLeaks('Jawab index paanch hai.', 'hint_1').leaked).toBe(true);
+
+    expect(detectPlainSolutionRequest('mujhe answer dikha do')).toBe(true);
+    expect(detectPlainSolutionRequest('solution batao')).toBe(true);
+
+    const hiSession = createSessionState('hi-1', 1000, 'hinglish');
+    const help = evaluateWithFallback('samajh nahi aa raha kaise shuru karu', hiSession, 'hinglish');
+    expect(help.category).toBe('help_request');
+    expect(help.message).toMatch(/low = 0/i);
+
+    const solved = evaluateWithFallback(
+      'mid=4 (23), low ko 5 kiya; mid=6 (38), high ko 5 kiya; mid=5 (31) index 5 par mila, 3 baar check kiya',
+      hiSession,
+      'hinglish'
+    );
+    expect(solved.category).toBe('correct');
   });
 });

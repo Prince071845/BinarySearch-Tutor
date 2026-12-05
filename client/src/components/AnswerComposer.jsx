@@ -1,4 +1,5 @@
 import { Eye, RotateCcw, Send } from 'lucide-react';
+import { getCopy } from '../utils/i18n.js';
 
 const MAX_CHARS = 2000;
 
@@ -13,7 +14,9 @@ export default function AnswerComposer({
   isEnded,
   isSubmitting,
   error,
+  language = 'en',
 }) {
+  const t = getCopy(language);
   const charCount = value.length;
   const isOverLimit = charCount > MAX_CHARS;
   const nextTurn = Math.min(maxTurns, turnsUsed + 1);
@@ -35,18 +38,18 @@ export default function AnswerComposer({
 
   if (isEnded) {
     return (
-      <div className="pt-5 mt-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="pt-4 mt-5 border-t border-[#E6F0F5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-sm text-slate-600">
-          This run is complete ({turnsUsed}/{maxTurns} turns used). Further turns are locked—review the verified solution and summary, or start fresh.
+          {t.composerLocked(turnsUsed, maxTurns)}
         </p>
         <button
           type="button"
           onClick={onReset}
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[42px]"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[42px]"
         >
           <RotateCcw className="w-4 h-4" aria-hidden="true" />
-          Start New Run
+          {t.startNewRun}
         </button>
       </div>
     );
@@ -55,15 +58,15 @@ export default function AnswerComposer({
   return (
     <form
       onSubmit={handleFormSubmit}
-      className="pt-5 mt-5 border-t border-slate-200"
+      className="pt-4 mt-4 border-t border-[#E6F0F5]"
       noValidate
     >
       <div className="flex items-baseline justify-between gap-2 mb-2">
         <label
           htmlFor="learner-answer"
-          className="text-sm font-semibold text-slate-900"
+          className="text-sm font-semibold text-[#0F2942]"
         >
-          Your trace (Turn {nextTurn} of {maxTurns})
+          {t.yourTraceLabel(nextTurn, maxTurns)}
         </label>
         <span
           id="answer-char-count"
@@ -85,17 +88,17 @@ export default function AnswerComposer({
         onKeyDown={handleKeyDown}
         disabled={isSubmitting}
         aria-describedby="answer-help answer-char-count"
-        placeholder="Example: Step 1: low=0, high=8, mid=..., a[mid]=... compare with 31, update... Include final index and total middle elements inspected."
-        className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-[15px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:border-[#0369A1] focus:ring-2 focus:ring-[#0369A1]/15 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 resize-y"
+        placeholder={t.placeholder}
+        className="w-full rounded-xl border border-[#BFD5E2] bg-[#FAFDFE] px-3.5 py-2.5 text-[15px] leading-relaxed text-[#0F2942] placeholder:text-slate-400 focus:bg-white focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 focus:outline-none disabled:bg-slate-50 disabled:text-slate-500 resize-y transition-colors"
       />
 
       <div
         id="answer-help"
         className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"
       >
-        <span>Every submission counts as a turn, including empty entries.</span>
+        <span>{t.composerHelp}</span>
         <span className="hidden sm:inline font-mono text-[11px]">
-          Ctrl+Enter to submit
+          {t.shortcutHint}
         </span>
       </div>
 
@@ -108,24 +111,24 @@ export default function AnswerComposer({
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3">
         <button
           type="button"
           onClick={onShowSolution}
           disabled={isSubmitting}
-          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[42px]"
+          className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-sm font-medium text-[#0F2942] bg-white border border-[#BFD5E2] rounded-xl hover:bg-[#F2F8FB] hover:border-[#94B4C6] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[42px]"
         >
-          <Eye className="w-4 h-4" aria-hidden="true" />
-          Show Solution
+          <Eye className="w-4 h-4 text-slate-600" aria-hidden="true" />
+          {t.showSolution}
         </button>
 
         <button
           type="submit"
           disabled={isSubmitting || isOverLimit}
-          className="inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-medium text-white bg-[#0369A1] hover:bg-[#075985] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[42px]"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl shadow-[0_2px_0_0_#134E4A] active:translate-y-px transition-all whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50 min-h-[42px]"
         >
           <Send className="w-4 h-4" aria-hidden="true" />
-          {isSubmitting ? 'Submitting...' : 'Submit Answer'}
+          {isSubmitting ? t.submitting : t.submitAnswer}
         </button>
       </div>
     </form>

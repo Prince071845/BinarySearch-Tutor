@@ -28,10 +28,11 @@ async function parseJsonResponse(res) {
   return payload;
 }
 
-export async function createSession() {
+export async function createSession(language = 'en') {
   const res = await fetch('/api/session', {
     method: 'POST',
     headers: JSON_HEADERS,
+    body: JSON.stringify({ language }),
   });
   return parseJsonResponse(res);
 }
@@ -44,7 +45,10 @@ export async function fetchSession(sessionId) {
   return parseJsonResponse(res);
 }
 
-export async function submitTurn(sessionId, { message = '', action = 'submit', scratchpad = null }) {
+export async function submitTurn(
+  sessionId,
+  { message = '', action = 'submit', scratchpad = null, language = 'en' }
+) {
   const res = await fetch(`/api/session/${encodeURIComponent(sessionId)}/turn`, {
     method: 'POST',
     headers: JSON_HEADERS,
@@ -52,15 +56,17 @@ export async function submitTurn(sessionId, { message = '', action = 'submit', s
       message,
       action,
       scratchpad,
+      language,
     }),
   });
   return parseJsonResponse(res);
 }
 
-export async function resetSession(sessionId) {
+export async function resetSession(sessionId, language = 'en') {
   const res = await fetch(`/api/session/${encodeURIComponent(sessionId)}/reset`, {
     method: 'POST',
     headers: JSON_HEADERS,
+    body: JSON.stringify({ language }),
   });
   return parseJsonResponse(res);
 }

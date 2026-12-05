@@ -29,6 +29,8 @@ const PLAIN_SOLUTION_PATTERNS = [
   /^\s*show\s+solution\s*[.!?]*\s*$/i,
   /^\s*what\s+is\s+the\s+(?:full\s+|final\s+|complete\s+)?(?:answer|solution)\s*[?!.]*\s*$/i,
   /^\s*i\s+(?:want|would\s+like)\s+to\s+see\s+the\s+(?:full\s+|complete\s+)?(?:answer|solution)\s*[.!?]*\s*$/i,
+  /^\s*(?:please\s+)?(?:mujhe\s+)?(?:poora\s+|pura\s+|seedha\s+)?(?:answer|solution|jawab)\s+(?:dikha|bata)\s*(?:do|de|dijiye|dein)\s*[.!?]*\s*$/i,
+  /^\s*(?:answer|solution)\s+(?:dikhao|batao)\s*[.!?]*\s*$/i,
 ];
 
 /**
@@ -158,23 +160,23 @@ const SHARED_LEAK_RULES = [
   },
   {
     name: 'boundary_update_low_5',
-    pattern: /\blow\b\s*(?:=|to|becomes|is|should\s+be|updates?\s+to|moves?\s+to|:|→|->)\s*5\b|\bset\s+low\s*(?:to|=)?\s*5\b/i,
+    pattern: /\blow\b\s*(?:=|to|becomes|is|should\s+be|updates?\s+to|moves?\s+to|ko|:|→|->)\s*5\b|\bset\s+low\s*(?:to|=)?\s*5\b/i,
   },
   {
     name: 'boundary_update_high_5',
-    pattern: /\bhigh\b\s*(?:=|to|becomes|is|should\s+be|updates?\s+to|moves?\s+to|:|→|->)\s*5\b|\bset\s+high\s*(?:to|=)?\s*5\b/i,
+    pattern: /\bhigh\b\s*(?:=|to|becomes|is|should\s+be|updates?\s+to|moves?\s+to|ko|:|→|->)\s*5\b|\bset\s+high\s*(?:to|=)?\s*5\b/i,
   },
   {
     name: 'narrowed_range_literal',
-    pattern: /\[\s*5\s*(?:,|\.\.|-|to)\s*[58]\s*\]|\bfrom\s+(?:index\s+)?5\s+to\s+(?:index\s+)?[58]\b|\b5\s*(?:to|through|\.\.)\s*8\b|\(\s*5\s*\+\s*[58]\s*\)/i,
+    pattern: /\[\s*5\s*(?:,|\.\.|-|to)\s*[58]\s*\]|\bfrom\s+(?:index\s+)?5\s+to\s+(?:index\s+)?[58]\b|\b5\s*(?:to|through|se|\.\.)\s*8\b|\(\s*5\s*\+\s*[58]\s*\)/i,
   },
   {
     name: 'inspection_count_3',
-    pattern: /\b(?:3|three)\s+(?:middle\s+elements?|mids?|inspections?|comparisons?|steps?|iterations?|checks?|probes?|lookups?)\b/i,
+    pattern: /\b(?:3|three|teen)\s+(?:middle\s+elements?|mids?|inspections?|comparisons?|steps?|iterations?|checks?|probes?|lookups?|baar)\b/i,
   },
   {
     name: 'answer_equals_5',
-    pattern: /\b(?:answer|result|solution)\s+(?:is|=)\s*(?:index\s*)?5\b|\bfound\b.{0,15}\b31\b.{0,15}\b5\b/i,
+    pattern: /\b(?:answer|result|solution|jawab)\s+(?:is|=|hai)?\s*(?:index\s*)?5\b|\bfound\b.{0,15}\b31\b.{0,15}\b5\b|\bindex\s+paanch\b/i,
   },
 ];
 

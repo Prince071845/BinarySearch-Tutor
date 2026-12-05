@@ -1,37 +1,46 @@
-export default function SolutionTable({ solution, activeStepIndex, onSelectStep }) {
+import { getCopy } from '../utils/i18n.js';
+
+export default function SolutionTable({
+  solution,
+  activeStepIndex,
+  onSelectStep,
+  language = 'en',
+}) {
   if (!solution || !Array.isArray(solution.steps) || solution.steps.length === 0) {
     return null;
   }
 
+  const t = getCopy(language);
+
   return (
     <section
       aria-labelledby="solution-table-heading"
-      className="bg-white border border-slate-200 rounded-xl p-5"
+      className="bg-white border border-[#CFE0EA] rounded-2xl p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_24px_-18px_rgba(15,118,110,0.16)]"
     >
       <div className="flex items-baseline justify-between gap-2 mb-3">
         <h2
           id="solution-table-heading"
-          className="text-base font-bold text-slate-900"
+          className="text-base font-bold text-[#0F2942]"
         >
-          Verified solution trace
+          {t.solutionHeading}
         </h2>
-        <span className="text-xs text-slate-500">Click a row to highlight above</span>
+        <span className="text-xs text-[#0F766E]">{t.solutionHint}</span>
       </div>
 
       <div className="overflow-x-auto -mx-1 px-1">
         <table className="w-full border-collapse text-left text-xs font-mono tabular-nums">
           <thead>
-            <tr className="border-b border-slate-200 text-slate-500">
-              <th scope="col" className="py-2 pr-2 font-medium">Step</th>
+            <tr className="border-b border-[#DCE8F0] text-[#4B6B7F]">
+              <th scope="col" className="py-2 pr-2 font-medium">{t.colStep}</th>
               <th scope="col" className="py-2 px-2 font-medium">low</th>
               <th scope="col" className="py-2 px-2 font-medium">high</th>
               <th scope="col" className="py-2 px-2 font-medium">mid</th>
               <th scope="col" className="py-2 px-2 font-medium">a[mid]</th>
-              <th scope="col" className="py-2 px-2 font-medium">Check</th>
-              <th scope="col" className="py-2 pl-2 font-medium">Update</th>
+              <th scope="col" className="py-2 px-2 font-medium">{t.colCheck}</th>
+              <th scope="col" className="py-2 pl-2 font-medium">{t.colUpdate}</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[#EDF4F8]">
             {solution.steps.map((step, idx) => {
               const isSelected = idx === activeStepIndex;
               const isFound = step.outcome === 'found';
@@ -41,8 +50,8 @@ export default function SolutionTable({ solution, activeStepIndex, onSelectStep 
                   onClick={() => onSelectStep(idx)}
                   className={`transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-[#F0F9FF] text-slate-900'
-                      : 'text-slate-700 hover:bg-slate-50'
+                      ? 'bg-[#CCFBF1]/45 text-[#0F2942]'
+                      : 'text-slate-700 hover:bg-[#F2F8FB]'
                   }`}
                 >
                   <td className="py-2.5 pr-2">
@@ -55,23 +64,25 @@ export default function SolutionTable({ solution, activeStepIndex, onSelectStep 
                       aria-pressed={isSelected}
                       aria-label={`Highlight step ${step.step} on array`}
                       className={`font-semibold underline-offset-2 cursor-pointer ${
-                        isSelected ? 'text-[#0369A1] underline' : 'text-slate-900 hover:underline'
+                        isSelected ? 'text-[#0F766E] underline' : 'text-[#0F2942] hover:underline'
                       }`}
                     >
                       {step.step}
                     </button>
                   </td>
-                  <td className="py-2.5 px-2">{step.low}</td>
-                  <td className="py-2.5 px-2">{step.high}</td>
-                  <td className="py-2.5 px-2 font-semibold text-[#92400E]">{step.mid}</td>
+                  <td className="py-2.5 px-2 text-[#0284C7] font-medium">{step.low}</td>
+                  <td className="py-2.5 px-2 text-[#2563EB] font-medium">{step.high}</td>
+                  <td className="py-2.5 px-2 font-semibold text-[#B45309]">{step.mid}</td>
                   <td className="py-2.5 px-2">{step.value}</td>
-                  <td className="py-2.5 px-2 whitespace-nowrap">{step.comparison.replace(/^a\[\d+\]\s*=\s*/, '')}</td>
+                  <td className="py-2.5 px-2 whitespace-nowrap">
+                    {step.comparison.replace(/^a\[\d+\]\s*=\s*/, '')}
+                  </td>
                   <td
-                    className={`py-2.5 pl-2 whitespace-nowrap font-medium ${
-                      isFound ? 'text-[#047857]' : 'text-[#0369A1]'
+                    className={`py-2.5 pl-2 whitespace-nowrap font-semibold ${
+                      isFound ? 'text-[#059669]' : 'text-[#0F766E]'
                     }`}
                   >
-                    {isFound ? 'Found (idx 5)' : step.update}
+                    {isFound ? t.foundIdx5 : step.update}
                   </td>
                 </tr>
               );
@@ -80,17 +91,17 @@ export default function SolutionTable({ solution, activeStepIndex, onSelectStep 
         </table>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
+      <div className="mt-4 pt-3 border-t border-[#E6F0F5] flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-600 font-mono tabular-nums">
         <span>
-          Final index: <strong className="text-slate-900">{solution.finalIndex}</strong>
+          {t.finalIndex} <strong className="text-[#0F2942]">{solution.finalIndex}</strong>
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
         <span>
-          Inspections: <strong className="text-slate-900">{solution.inspections}</strong>
+          {t.inspections} <strong className="text-[#0F2942]">{solution.inspections}</strong>
         </span>
         <span aria-hidden="true" className="text-slate-300">·</span>
         <span>
-          Mids: <strong className="text-slate-900">{solution.mids.join(' → ')}</strong>
+          {t.midsLabel} <strong className="text-[#0F2942]">{solution.mids.join(' → ')}</strong>
         </span>
       </div>
     </section>
