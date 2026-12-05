@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, Languages, Loader2, RotateCcw } from 'lucide-react';
+import { AlertCircle, Globe, Languages, Loader2, RotateCcw } from 'lucide-react';
 import { createSession, resetSession, submitTurn } from './api.js';
 import AnswerComposer from './components/AnswerComposer.jsx';
 import ArrayVisualizer from './components/ArrayVisualizer.jsx';
 import ChatHistory from './components/ChatHistory.jsx';
 import ConceptCardPanel from './components/ConceptCardPanel.jsx';
+import RightVsWrongPanel from './components/RightVsWrongPanel.jsx';
 import SolutionTable from './components/SolutionTable.jsx';
 import SummaryCard from './components/SummaryCard.jsx';
 import {
@@ -143,37 +144,53 @@ export default function App() {
   }
 
   const isEnded = session?.status === 'ended';
+  const isStaticHost = session?.runtimeMode === 'static';
   const turnsUsed = session?.turnsUsed ?? 0;
   const maxTurns = session?.maxTurns ?? 3;
   const hintsUsed = session?.hintsUsed ?? 0;
   const maxHints = session?.maxHints ?? 2;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top,#DCF0FA_0%,#EFF6FA_50%,#F4F8FB_100%)] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+      {/* Whisper-thin multi-color accent bar at the very top edge */}
+      <div
+        aria-hidden="true"
+        className="h-1 w-full bg-[linear-gradient(90deg,#0284C7_0%,#4F46E5_34%,#D97706_66%,#E11D48_83%,#059669_100%)]"
+      />
+
       {/* Strict 3-zone single-row Top Bar */}
-      <header className="bg-white/95 backdrop-blur-xs border-b border-[#CFE0EA]">
+      <header className="bg-white border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-8">
           <a
             href="#main-content"
-            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F2942] whitespace-nowrap shrink-0"
+            className="font-display text-base sm:text-lg font-bold tracking-tight text-[#0F172A] flex items-center gap-2 whitespace-nowrap shrink-0"
           >
+            <span
+              aria-hidden="true"
+              className="inline-grid grid-cols-2 gap-0.5 w-3.5 h-3.5 shrink-0"
+            >
+              <span className="rounded-[2px] bg-[#0284C7]" />
+              <span className="rounded-[2px] bg-[#D97706]" />
+              <span className="rounded-[2px] bg-[#E11D48]" />
+              <span className="rounded-[2px] bg-[#059669]" />
+            </span>
             {t.brand}
           </a>
 
           {session && (
             <div
-              className="hidden sm:flex items-center gap-2.5 text-xs font-mono text-[#335469] tabular-nums whitespace-nowrap shrink-0"
+              className="hidden sm:flex items-center gap-2.5 text-xs font-mono text-[#64748B] tabular-nums whitespace-nowrap shrink-0"
               aria-label={`Turn ${turnsUsed} of ${maxTurns}, Hints used ${hintsUsed} of ${maxHints}`}
             >
-              <span className="font-semibold text-[#0F766E]">
+              <span className="font-semibold text-[#0284C7]">
                 {t.turnWord} {turnsUsed}/{maxTurns}
               </span>
-              <span aria-hidden="true" className="text-[#BFD5E2]">·</span>
-              <span>
+              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+              <span className="font-semibold text-[#0D9488]">
                 {t.hintsWord} {hintsUsed}/{maxHints}
               </span>
-              <span aria-hidden="true" className="text-[#BFD5E2]">·</span>
-              <span className="font-semibold text-[#92400E]">
+              <span aria-hidden="true" className="text-[#CBD5E1]">·</span>
+              <span className="font-semibold text-[#B45309]">
                 {t.targetWord} {session.problem?.target ?? 31}
               </span>
             </div>
@@ -184,7 +201,7 @@ export default function App() {
               type="button"
               onClick={handleReset}
               disabled={isLoadingSession || isSubmitting}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] rounded-lg hover:bg-[#CCFBF1] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-[#3730A3] bg-[#EEF2FF] border border-[#C7D2FE] rounded-lg hover:bg-[#E0E7FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
               {t.startNewRun}
@@ -196,27 +213,27 @@ export default function App() {
       {/* Main Content */}
       <main
         id="main-content"
-        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-4"
+        className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5"
       >
         {isLoadingSession ? (
           <div
             role="status"
-            className="bg-white border border-[#CFE0EA] rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-sm text-slate-600"
+            className="bg-white border border-[#E2E8F0] rounded-2xl p-12 flex flex-col items-center justify-center gap-3 text-sm text-[#64748B] shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
           >
-            <Loader2 className="w-5 h-5 animate-spin text-[#0F766E]" aria-hidden="true" />
+            <Loader2 className="w-5 h-5 animate-spin text-[#4F46E5]" aria-hidden="true" />
             <span>{t.loadingSession}</span>
           </div>
         ) : bootError || !session ? (
           <div
             role="alert"
-            className="bg-white border border-[#FECDD3] rounded-2xl p-8 max-w-lg mx-auto text-center space-y-4"
+            className="bg-white border border-[#FECDD3] rounded-2xl p-8 max-w-lg mx-auto text-center space-y-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
           >
-            <AlertCircle className="w-6 h-6 text-[#BE123C] mx-auto" aria-hidden="true" />
-            <p className="text-sm text-slate-800">{bootError || t.sessionUnavailable}</p>
+            <AlertCircle className="w-6 h-6 text-[#E11D48] mx-auto" aria-hidden="true" />
+            <p className="text-sm text-[#0F172A]">{bootError || t.sessionUnavailable}</p>
             <button
               type="button"
               onClick={() => initSession(language)}
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#0F766E] hover:bg-[#115E59] rounded-xl transition-colors cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#4F46E5] hover:bg-[#4338CA] rounded-xl transition-colors cursor-pointer"
             >
               {t.retry}
             </button>
@@ -225,27 +242,27 @@ export default function App() {
           <>
             {/* Workspace Language Bar + Mobile compact counters */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-0.5">
-              <div className="flex sm:hidden items-center justify-between text-xs font-mono text-[#335469] tabular-nums">
-                <span className="font-semibold text-[#0F766E]">
+              <div className="flex sm:hidden items-center justify-between text-xs font-mono text-[#64748B] tabular-nums">
+                <span className="font-semibold text-[#0284C7]">
                   {t.turnWord} {turnsUsed}/{maxTurns}
                 </span>
-                <span>
+                <span className="font-semibold text-[#0D9488]">
                   {t.hintsWord} {hintsUsed}/{maxHints}
                 </span>
                 <span>{isEnded ? t.runComplete : t.activeRun}</span>
               </div>
 
-              <p className="hidden sm:block text-xs text-[#4B6B7F]">
+              <p className="hidden sm:block text-xs text-[#64748B]">
                 {t.langHint}
               </p>
 
               <div className="flex items-center gap-2 self-start sm:self-auto">
-                <span className="inline-flex items-center gap-1 text-xs font-medium text-[#335469] whitespace-nowrap">
-                  <Languages className="w-3.5 h-3.5 text-[#0F766E]" aria-hidden="true" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#334155] whitespace-nowrap">
+                  <Languages className="w-3.5 h-3.5 text-[#4F46E5]" aria-hidden="true" />
                   {t.languageLabel}
                 </span>
                 <div
-                  className="inline-flex items-center gap-1 bg-white border border-[#CFE0EA] p-0.5 rounded-lg shadow-2xs"
+                  className="inline-flex items-center gap-1 bg-white border border-[#E2E8F0] p-0.5 rounded-lg shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                   role="group"
                   aria-label="Tutor explanation language"
                 >
@@ -255,8 +272,8 @@ export default function App() {
                     onClick={() => setLanguage('en')}
                     className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       language === 'en'
-                        ? 'bg-[#0F766E] text-white shadow-xs'
-                        : 'text-slate-600 hover:text-[#0F2942]'
+                        ? 'bg-[#4F46E5] text-white'
+                        : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
                     }`}
                   >
                     {t.langEn}
@@ -267,8 +284,8 @@ export default function App() {
                     onClick={() => setLanguage('hinglish')}
                     className={`px-3 py-1 text-xs font-semibold rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       language === 'hinglish'
-                        ? 'bg-[#0F766E] text-white shadow-xs'
-                        : 'text-slate-600 hover:text-[#0F2942]'
+                        ? 'bg-[#4F46E5] text-white'
+                        : 'text-[#475569] hover:text-[#0F172A] hover:bg-[#F1F5F9]'
                     }`}
                   >
                     {t.langHinglish}
@@ -277,13 +294,28 @@ export default function App() {
               </div>
             </div>
 
-            {/* Labelled Fallback mode banner (only visible when fallback actually occurred) */}
-            {session.usedFallback && (
+            {/* Static GitHub Pages info banner (only when running without backend) */}
+            {isStaticHost && (
               <div
                 role="status"
-                className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-2.5 text-xs text-[#78350F] flex flex-wrap items-center gap-2"
+                className="bg-[#F0FDFA] border border-[#99F6E4] rounded-xl px-4 py-2.5 text-xs text-[#115E59] flex flex-wrap items-center gap-2"
               >
-                <span className="font-semibold text-[#92400E]">
+                <Globe className="w-3.5 h-3.5 text-[#0D9488] shrink-0" aria-hidden="true" />
+                <span className="font-semibold text-[#0F766E]">
+                  {t.staticModeTitle}
+                </span>
+                <span aria-hidden="true" className="text-[#5EEAD4]">·</span>
+                <span>{t.staticModeBody}</span>
+              </div>
+            )}
+
+            {/* Labelled Fallback mode banner (only on server runs when fallback actually occurred) */}
+            {!isStaticHost && session.usedFallback && (
+              <div
+                role="status"
+                className="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-2.5 text-xs text-[#92400E] flex flex-wrap items-center gap-2"
+              >
+                <span className="font-semibold text-[#B45309]">
                   {t.fallbackTitle}
                 </span>
                 <span aria-hidden="true" className="text-[#F59E0B]">·</span>
@@ -310,18 +342,23 @@ export default function App() {
               {/* Primary Column: Socratic Dialogue & Answer Composer */}
               <section
                 aria-labelledby="dialogue-heading"
-                className="lg:col-span-7 bg-white border border-[#CFE0EA] rounded-2xl p-5 sm:p-6 flex flex-col shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_24px_-18px_rgba(15,118,110,0.16)]"
+                className="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 flex flex-col shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
               >
-                <div className="flex items-baseline justify-between gap-2 pb-3.5 mb-4 border-b border-[#E6F0F5]">
+                <div className="flex items-baseline justify-between gap-2 pb-3.5 mb-4 border-b border-[#E2E8F0]">
                   <h2
                     id="dialogue-heading"
-                    className="text-base font-bold text-[#0F2942]"
+                    className="text-base font-bold text-[#0F172A]"
                   >
                     {t.dialogueHeading}
                   </h2>
-                  <span className="text-xs font-mono text-[#4B6B7F] tabular-nums">
-                    {t.turnWord} {turnsUsed}/{maxTurns} · {t.hintsWord}{' '}
-                    {hintsUsed}/{maxHints}
+                  <span className="text-xs font-mono text-[#64748B] tabular-nums">
+                    <span className="text-[#0284C7] font-medium">
+                      {t.turnWord} {turnsUsed}/{maxTurns}
+                    </span>{' '}
+                    ·{' '}
+                    <span className="text-[#0D9488] font-medium">
+                      {t.hintsWord} {hintsUsed}/{maxHints}
+                    </span>
                   </span>
                 </div>
 
@@ -377,6 +414,14 @@ export default function App() {
                 />
               </aside>
             </div>
+
+            {/* Post-Run Full-Width Breakdown: Right Solution vs. 5 Common Wrong Solutions */}
+            {isEnded && session.solution && (
+              <RightVsWrongPanel
+                solution={session.solution}
+                language={language}
+              />
+            )}
           </>
         )}
       </main>

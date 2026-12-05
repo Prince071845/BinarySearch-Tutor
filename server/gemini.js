@@ -196,14 +196,17 @@ export function createTutorService(options = {}) {
         inputText: '',
         requestAction: 'show_solution',
       });
+      const actionableGaps = session.observedGaps.filter(
+        (g) => !/guidance|off-topic|rule override/i.test(g)
+      );
       const fallbackGap =
-        session.observedGaps.length > 0
+        actionableGaps.length > 0
           ? isHi
-            ? `Aapke pichhle turn(s) ke hisaab se in points ko dekho: ${session.observedGaps.slice(0, 2).join('; ')}.`
-            : `Based on your earlier turn(s), review: ${session.observedGaps.slice(0, 2).join('; ')}.`
+            ? `Upar array ke Step 1, 2 aur 3 buttons par click karke dekho—khaas kar in points par dhyaan do: ${actionableGaps.slice(0, 2).join('; ')}.`
+            : `Click through Step 1, Step 2, and Step 3 on the array above, paying special attention to: ${actionableGaps.slice(0, 2).join('; ')}.`
           : isHi
-            ? 'Aapne seedha poora solution khol liya. Neeche diye gaye table ke har row ko step-by-step dekho ki range kaise aadhi hoti hai.'
-            : 'You opened the full solution directly. Walk through each row of the table below to see how the range halves.';
+            ? 'Upar array ke Step 1, 2 aur 3 buttons par click karke dekho ki har comparison sorted range ko kaise aadha karta hai jab tak target 31 na mil jaye.'
+            : 'Click through Step 1, Step 2, and Step 3 on the array above to see how each comparison cuts the sorted search range in half until target 31 is found.';
       return {
         decision,
         evaluation: {
@@ -213,13 +216,13 @@ export function createTutorService(options = {}) {
           misconception: '',
           message: fallbackGap,
           nextStep:
-            session.observedGaps.length > 0
+            actionableGaps.length > 0
               ? isHi
-                ? `Naya run shuru karo aur is par focus karo: ${session.observedGaps[0]}.`
-                : `Start a new run and focus on: ${session.observedGaps[0].toLowerCase()}.`
+                ? `Naya run shuru karo aur is step par focus karo: ${actionableGaps[0]}.`
+                : `Start a new run and focus on: ${actionableGaps[0].toLowerCase()}.`
               : isHi
-                ? 'Naya run shuru karo aur solution kholne se pehle floor((low + high) / 2) se pehla midpoint khud nikaalo.'
-                : 'Start a new run and compute the first midpoint with floor((low + high) / 2) before opening the solution.',
+                ? 'Naya run shuru karo aur low = 0, high = 8 rakh kar floor((low + high) / 2) se pehla midpoint khud calculate karo.'
+                : 'Start a new run and try calculating the opening midpoint yourself with low = 0, high = 8, and floor((low + high) / 2).',
         },
         tutorMessage: fallbackGap,
         gapExplanation: fallbackGap,
@@ -330,12 +333,21 @@ export function createTutorService(options = {}) {
         category: fbEval.category,
       });
 
-      const safeMsg = getSafeMessageForAction(decision.action, {
-        effectiveCategory: decision.effectiveCategory,
-        gaps: fbEval.gaps,
-        previousMessages: session.messages,
-        language: activeLanguage,
-      });
+      const useCustomSafe =
+        fbEval.isCustomSafe &&
+        typeof fbEval.message === 'string' &&
+        (decision.action === 'hint_1' || decision.action === 'hint_2') &&
+        !checkOutputForLeaks(fbEval.message, decision.action).leaked &&
+        !isRepeatedHint(fbEval.message, session.messages);
+
+      const safeMsg = useCustomSafe
+        ? fbEval.message
+        : getSafeMessageForAction(decision.action, {
+            effectiveCategory: decision.effectiveCategory,
+            gaps: fbEval.gaps,
+            previousMessages: session.messages,
+            language: activeLanguage,
+          });
 
       return {
         decision,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MISTAKE_DIAGNOSIS,
   SAFE_MESSAGES,
   SAFE_MESSAGES_HINGLISH,
   evaluateWithFallback,
@@ -181,5 +182,131 @@ describe('guards & classifiers', () => {
       'hinglish'
     );
     expect(solved.category).toBe('correct');
+  });
+
+  it('keeps bilingual sidebar intuition bullets spoiler-free and provides rich post-run step explanations', async () => {
+    const { UI_COPY } = await import('../client/src/utils/i18n.js');
+    const { CANONICAL_SOLUTION_STEPS } = await import('../server/conceptCard.js');
+
+    for (const lang of ['en', 'hinglish']) {
+      const items = UI_COPY[lang].whyItWorksItems;
+      expect(items.length).toBe(3);
+      for (const item of items) {
+        const text = `${item.title} ${item.body}`;
+        expect(checkOutputForLeaks(text, 'hint_1').leaked).toBe(false);
+      }
+    }
+
+    expect(CANONICAL_SOLUTION_STEPS).toHaveLength(3);
+    for (const step of CANONICAL_SOLUTION_STEPS) {
+      expect(step.explanation.length).toBeGreaterThan(60);
+      expect(step.explanationHinglish.length).toBeGreaterThan(60);
+      expect(step.discardedNote).toBeTruthy();
+      expect(step.discardedNoteHinglish).toBeTruthy();
+    }
+  });
+
+  it('never falsely praises unshown midpoint work when a learner submits a help_request', async () => {
+    const { getSafeMessageForAction } = await import('../server/fallback.js');
+    const enMsg = getSafeMessageForAction('hint_1', {
+      effectiveCategory: 'help_request',
+      gaps: ['Requested guidance before submitting a trace'],
+      language: 'en',
+    });
+    expect(enMsg).toMatch(/low = 0/i);
+    expect(enMsg).toMatch(/dictionary/i);
+
+    const hiMsg = getSafeMessageForAction('hint_1', {
+      effectiveCategory: 'help_request',
+      gaps: ['Trace submit karne se pehle guidance maangi'],
+      language: 'hinglish',
+    });
+    expect(hiMsg).toMatch(/low = 0/i);
+    expect(hiMsg).toMatch(/dictionary/i);
+
+    const partialMsg = getSafeMessageForAction('hint_1', {
+      effectiveCategory: 'partial',
+      gaps: ['Missing the second midpoint calculation on the narrowed range'],
+      language: 'en',
+    });
+    expect(partialMsg).toMatch(/opening middle position/i);
+  });
+
+  it('verifies wrong-answer templates and all MISTAKE_DIAGNOSIS messages pass leak guards in English and Hinglish', () => {
+    expect(checkOutputForLeaks(SAFE_MESSAGES.hint_1_wrong_default, 'hint_1').leaked).toBe(false);
+    expect(checkOutputForLeaks(SAFE_MESSAGES.hint_1_wrong_default, 'hint_2').leaked).toBe(false);
+    expect(
+      checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_1_wrong_default, 'hint_1').leaked
+    ).toBe(false);
+    expect(
+      checkOutputForLeaks(SAFE_MESSAGES_HINGLISH.hint_1_wrong_default, 'hint_2').leaked
+    ).toBe(false);
+
+    for (const lang of ['en', 'hinglish']) {
+      const entries = Object.entries(MISTAKE_DIAGNOSIS[lang]);
+      expect(entries.length).toBeGreaterThanOrEqual(5);
+      for (const [key, msg] of entries) {
+        expect(
+          checkOutputForLeaks(msg, 'hint_1').leaked,
+          `${lang}.${key} leaked under hint_1`
+        ).toBe(false);
+        expect(
+          checkOutputForLeaks(msg, 'hint_2').leaked,
+          `${lang}.${key} leaked under hint_2`
+        ).toBe(false);
+        if (lang === 'en') {
+          expect(msg).toMatch(/^Wrong answer\./i);
+          expect(msg).toMatch(/Why it is wrong:/i);
+          expect(msg).toMatch(/Right way/i);
+        } else {
+          expect(msg).toMatch(/^Galat answer/i);
+          expect(msg).toMatch(/Kyun galat hai:/i);
+          expect(msg).toMatch(/Sahi tareeka/i);
+        }
+      }
+    }
+  });
+
+  it('diagnoses specific wrong solutions explicitly and explains why wrong plus right way', () => {
+    const enSession = createSessionState('diag-en', 1000, 'en');
+    const hiSession = createSessionState('diag-hi', 1000, 'hinglish');
+
+    const cases = [
+      { input: 'I checked linearly 3, 8, 12, 17, 23, 31 one by one', expected: /linear search/i },
+      { input: 'I used ceil rounding up 6.5 to mid=7', expected: /rounded up|ceil/i },
+      { input: 'a[4]=23 < 31 so I set high=3 to search left', expected: /opposite direction/i },
+      { input: 'mid=4 so I kept low=mid instead of mid+1', expected: /kept the checked midpoint/i },
+      { input: 'low=1 high=9 so 1-based position is 6', expected: /1-based indexing/i },
+    ];
+
+    for (const c of cases) {
+      const res = evaluateWithFallback(c.input, enSession, 'en');
+      expect(['incorrect', 'partial']).toContain(res.category);
+      expect(res.message).toMatch(/^Wrong answer/i);
+      expect(res.message).toMatch(c.expected);
+    }
+
+    const hiLinear = evaluateWithFallback('ek-ek karke linear check kiya 3, 8, 12, 17', hiSession, 'hinglish');
+    expect(hiLinear.message).toMatch(/^Galat answer/i);
+    expect(hiLinear.message).toMatch(/linear search/i);
+  });
+
+  it('keeps COMMON_WRONG_SOLUTIONS strictly inside getCanonicalSolution and out of getPublicProblem', async () => {
+    const { COMMON_WRONG_SOLUTIONS, getCanonicalSolution, getPublicProblem } = await import(
+      '../server/conceptCard.js'
+    );
+    expect(COMMON_WRONG_SOLUTIONS).toHaveLength(5);
+    const pub = getPublicProblem();
+    expect(pub.commonMistakes).toBeUndefined();
+    const sol = getCanonicalSolution();
+    expect(sol.commonMistakes).toHaveLength(5);
+    for (const item of sol.commonMistakes) {
+      expect(item.wrongTitle).toBeTruthy();
+      expect(item.wrongTitleHinglish).toBeTruthy();
+      expect(item.whyWrong).toBeTruthy();
+      expect(item.whyWrongHinglish).toBeTruthy();
+      expect(item.rightWay).toBeTruthy();
+      expect(item.rightWayHinglish).toBeTruthy();
+    }
   });
 });

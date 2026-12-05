@@ -19,61 +19,127 @@ import {
 
 export const SAFE_MESSAGES = Object.freeze({
   empty_redirect:
-    'Your submission was empty, and this turn has been counted. Write out your binary search trace for target 31, including each mid checked, boundary updates, final location, and total count.',
+    'Your submission was empty, so this turn has been counted without a hint.\n\nOn your next turn, write out your binary search trace for target 31—include each middle position you check, how low and high move after each check, the final position, and the total number of middle elements tested.',
   off_topic_redirect:
-    'Let us stay focused on the binary search exercise for target 31 on the displayed array. Share your step-by-step trace on your next turn.',
+    'Let us stay focused on tracing binary search for target 31 on the sorted array above.\n\nUse your next turn to share your step-by-step trace (you can click array boxes above to sketch draft low, mid, and high markers first).',
   injection_redirect:
-    'I can only guide you through this binary search problem and cannot change my tutoring rules or share hidden prompts. Submit your own trace for target 31 to continue.',
+    'I can only guide you through this binary search problem and cannot change tutoring rules or share hidden prompts.\n\nSubmit your own trace for target 31 on your next turn to continue.',
   clarification:
-    'Please show your complete binary search trace rather than a brief answer alone. Include every mid you check, how low and high change after each check, the final position, and how many middle elements were checked.',
+    'Thanks for submitting a brief answer—I cannot mark it right until you show your full trace. Please include:\n• Each middle position you check in order\n• How low and high change after every check\n• The final zero-based position of target 31\n• The total number of middle elements checked',
   hint_1_default:
-    'Begin with low at the first index (0) and high at the last index (8). Apply mid = floor((low + high) / 2), check the element at that mid, and compare it against target 31. Show your remaining trace from there.',
+    'Think of binary search like opening a sorted dictionary right in the middle so one check eliminates half the entries.\n\nRight way to start:\n1. Set low = 0 (first box) and high = 8 (last box).\n2. Compute the midpoint with mid = floor((low + high) / 2).\n3. Check a[mid] and compare it with target 31—is it smaller, larger, or equal?\n\nWrite your first midpoint, how your range updates, and carry the trace through to the final location and total count.',
+  hint_1_wrong_default:
+    'Wrong answer.\n\nWhy it is wrong: Your trace does not follow the exact zero-indexed binary search midpoint and comparison steps for this sorted array.\n\nRight way to solve:\n1. Start with low = 0 (first box) and high = 8 (last box).\n2. Calculate mid = floor((low + high) / 2) (always round decimals down).\n3. Compare a[mid] with target 31 and update either low = mid + 1 or high = mid - 1.\n4. Repeat while low <= high, then state the final zero-based index and total middle elements checked.',
   hint_1_has_first_mid:
-    'You started checking the opening middle position—great start. Now write down the exact comparison between that middle value and target 31, decide which boundary moves next, and carry the trace through to the final location and total count.',
+    'Wrong answer (incomplete trace).\n\nWhy it is wrong: You started with the opening middle position, which is good, but a complete answer needs every comparison, boundary update, final position, and total count.\n\nRight way to finish:\n• Compare that middle value directly against target 31.\n• Because the array is sorted, update low = mid + 1 if a[mid] < 31, or high = mid - 1 if a[mid] > 31.\n• Keep repeating mid = floor((low + high) / 2) until you stop, and report the final position plus total checks.',
   hint_1_off_by_one:
-    'Double-check zero-based indexing before computing your first midpoint: the array starts at low = 0 and ends at high = 8. Use floor((low + high) / 2), compare a[mid] with 31, and continue recording each update.',
+    'Wrong answer.\n\nWhy it is wrong: It looks like 1-based indexing (starting at 1 instead of 0), which shifts every position off by one.\n\nRight way to solve:\n• Zero-indexed arrays start at low = 0 (first box) and end at high = 8 (last box of 9 elements).\n• Recompute mid = floor((low + high) / 2), compare a[mid] with 31, and update low or high from there.',
   hint_2_default:
-    'After comparing a[mid] with 31, narrow your search range strictly past the checked element: if a[mid] < 31, set low = mid + 1; if a[mid] > 31, set high = mid - 1. Recompute mid = floor((low + high) / 2) on the smaller interval until you stop, and list your final position and total count.',
+    'Wrong answer.\n\nWhy it is wrong: The search window was not narrowed cleanly or later midpoint updates were missing/incorrect.\n\nRight way to solve:\n• If a[mid] < 31: everything up to mid is too small, so set low = mid + 1.\n• If a[mid] > 31: everything from mid onward is too large, so set high = mid - 1.\n• Why +1 / -1? You already tested a[mid], so skipping it avoids re-checking!\n• Recompute mid = floor((low + high) / 2) (round any .5 down), stop when it matches 31, and state the final position and total checks.',
   hint_2_alt:
-    'Focus on how the interval shrinks at each check. Exclude the tested midpoint by moving low to mid + 1 when the element is too small, or moving high to mid - 1 when the element is too large, then repeat with floor((low + high) / 2) until low == high or the target matches.',
+    'Wrong answer.\n\nWhy it is wrong: One or more boundary updates or rounded-down midpoints are still missing from your trace.\n\nRight way to solve: Always step strictly past the checked midpoint—move low to mid + 1 when the element is smaller than 31, or high to mid - 1 when it is larger—then recompute floor((low + high) / 2) (rounding any .5 down). Keep looping while low <= high and include every round, the final location, and total checks.',
   hint_2_missing_count:
-    'Check that your trace records every boundary update (low = mid + 1 or high = mid - 1), recomputes mid = floor((low + high) / 2) each time, and states both the final zero-based location and how many middle entries you tested in all.',
+    'Wrong answer (incomplete trace).\n\nWhy it is wrong: You are missing at least one required detail (a boundary update, a midpoint, the final zero-based location, or the total inspection count).\n\nRight way to finish:\n• List every update (low = mid + 1 when too small, high = mid - 1 when too large)\n• Show each new mid = floor((low + high) / 2) (round down odd sums)\n• State the final zero-based location of target 31\n• State how many middle entries you tested in total',
   summary_correct:
-    'Well done! Your trace correctly walks through every midpoint, updates low and high accurately at each comparison, identifies index 5, and counts all 3 middle elements inspected.',
+    'Right answer! Well done—your trace explains the full binary search accurately: you checked midpoints 4 → 6 → 5 in exact order, updated low = 5 and high = 5 past each tested element, located target 31 at index 5, and counted all 3 inspections.',
   solution_requested:
-    'You requested the solution. Review the verified trace above and compare how low, high, and mid narrow the array until a[5] == 31.',
+    'You asked to reveal the solution. Use the Step 1 / Step 2 / Step 3 buttons above and check the Right vs. Common Wrong Solutions card to see both the exact winning path and why common mistakes fail.',
   solution_turn_limit:
-    'This concludes turn 3. Compare the verified trace above with your earlier attempts, paying close attention to floor division for mid and excluding the already-checked midpoint when updating low or high.',
+    'Wrong answer — that completes turn 3. Click through Steps 1, 2, and 3 on the array above and compare with the Right vs. Common Wrong Solutions card to see where your trace differed (pay close attention to floor() rounding and mid ± 1 updates).',
 });
 
 export const SAFE_MESSAGES_HINGLISH = Object.freeze({
   empty_redirect:
-    'Aapka answer khaali tha, aur yeh turn count ho gaya hai. Agle turn mein target 31 ke liye apna step-by-step binary search trace likho—har mid, low/high update, final location aur total count ke saath.',
+    'Aapka submission khaali tha, isliye yeh turn bina hint ke count ho gaya hai.\n\nAgle turn mein target 31 ke liye apna step-by-step binary search trace likho—har middle position, low/high updates, final location aur kul kitne middle elements check hue.',
   off_topic_redirect:
-    'Chalo abhi is sorted array par target 31 dhoondhne wale binary search problem par focus karte hain. Agle turn mein apna step-by-step trace share karo.',
+    'Chalo abhi upar diye gaye sorted array par target 31 dhoondhne wale binary search problem par focus karte hain.\n\nAgle turn mein apna step-by-step trace share karo (rough sochne ke liye upar array boxes par draft markers bhi laga sakte ho).',
   injection_redirect:
-    'Main sirf is binary search exercise mein help kar sakta hoon aur apne tutor rules ya hidden prompt share nahi kar sakta. Aage badhne ke liye target 31 ka apna trace likho.',
+    'Main sirf is binary search problem mein guide kar sakta hoon—tutoring rules badalna ya hidden prompt share karna allowed nahi hai.\n\nAage badhne ke liye target 31 ka apna khud ka trace submit karo.',
   clarification:
-    'Sirf chhota answer nahi, please poora binary search trace likh kar dikhao. Har check kiya gaya mid, low aur high ka update, final location aur kul kitne middle elements check hue—sab include karo.',
+    'Aapka short answer mil gaya—ise sahi mark karne se pehle poora trace dikhana zaroori hai. Please yeh likho:\n• Har check ki gayi middle position sahi order mein\n• Har check ke baad low aur high kaise badle\n• Target 31 ki final zero-based position\n• Kul kitne middle elements check kiye gaye',
   hint_1_default:
-    'Shuruat low = 0 (pehla element) aur high = 8 (aakhiri element) se karo. mid = floor((low + high) / 2) nikaalo, us position ka element dekho, aur use target 31 se compare karo. Phir aage ka poora trace likho.',
+    'Binary search ko ek sorted dictionary ki tarah socho—beech se kholne par ek hi check mein aadhe options khatam ho jaate hain!\n\nSolve karne ka sahi tareeka:\n1. Shuruat low = 0 (pehla box) aur high = 8 (aakhiri box) se karo.\n2. Formula lagao: mid = floor((low + high) / 2).\n3. Us position par a[mid] dekho aur target 31 se compare karo—chhota hai, bada hai, ya equal?\n\nApna pehla midpoint, boundary update, aur aakhir tak final location + total count likh kar bhejo.',
+  hint_1_wrong_default:
+    'Galat answer (Wrong answer).\n\nKyun galat hai: Aapke trace mein is sorted array ke zero-indexed binary search midpoint aur comparison steps match nahi kar rahe.\n\nSahi tareeka:\n1. low = 0 (pehla box) aur high = 8 (aakhiri box) se shuru karo.\n2. mid = floor((low + high) / 2) nikaalo (.5 aaye toh hamesha neeche round down karo).\n3. a[mid] ko target 31 se compare karke low = mid + 1 ya high = mid - 1 update karo.\n4. Jab tak low <= high ho repeat karo, phir final index aur total middle checks likho.',
   hint_1_has_first_mid:
-    'Shuruat acchi hai—aapne pehla middle check kar liya! Ab us middle value ko target 31 se compare karke likho, decide karo ki low badhega ya high ghatega, aur aakhir tak final location aur total count bhi batana.',
+    'Galat answer (trace adhoora hai).\n\nKyun galat hai: Aapne pehli middle position se shuruat achhi ki, lekin poora answer tabhi sahi maana jaata hai jab saare comparisons, boundary updates, final position aur total count likhe hon.\n\nPoora karne ka sahi tareeka:\n• Us middle value ko target 31 se compare karo.\n• Agar a[mid] < 31 ho toh low = mid + 1, agar a[mid] > 31 ho toh high = mid - 1 karo.\n• Har naye range par mid = floor((low + high) / 2) repeat karke final position aur total checks likho.',
   hint_1_off_by_one:
-    'Ek baar zero-based indexing check kar lo: array low = 0 se shuru hota hai aur high = 8 par khatam hota hai. floor((low + high) / 2) laga kar a[mid] ko 31 se compare karo aur har update note karo.',
+    'Galat answer (Wrong answer).\n\nKyun galat hai: Lagta hai 1-based indexing (0 ki jagah 1 se ginna) use hui hai, jisse har position +1 shift ho jaati hai.\n\nSahi tareeka:\n• Zero-indexed array low = 0 (pehla box) se shuru hota hai aur high = 8 (9 elements ka aakhiri box) par khatam hota hai.\n• Dobara mid = floor((low + high) / 2) nikaalo, a[mid] ko 31 se compare karo, aur har update note karo.',
   hint_2_default:
-    'a[mid] ko 31 se compare karne ke baad checked element ko range se bahar karo: agar a[mid] < 31 hai toh low = mid + 1 karo; agar a[mid] > 31 hai toh high = mid - 1 karo. Chhoti range par phir se mid = floor((low + high) / 2) nikaalo, aur final location + total count likho.',
+    'Galat answer (Wrong answer).\n\nKyun galat hai: Search range sahi tareeke se chhoti nahi hui ya aage ke midpoints / updates missing ya galat hain.\n\nSahi tareeka:\n• Agar a[mid] < 31 ho: mid aur uske left sab chhote hain, toh low = mid + 1 karo.\n• Agar a[mid] > 31 ho: mid aur uske right sab bade hain, toh high = mid - 1 karo.\n• +1 / -1 kyun? Kyunki a[mid] already check ho chuka hai!\n• Chhoti range par phir mid = floor((low + high) / 2) nikaalo (.5 ko neeche round down karo), aur final location + total checks likho.',
   hint_2_alt:
-    'Dhyaan do ki har round mein range kaise aadhi hoti hai. Jo midpoint check ho gaya use chhod do—value chhoti ho toh low ko mid + 1 par le jao, badi ho toh high ko mid - 1 par. Jab tak target na mile tab tak floor((low + high) / 2) repeat karo.',
+    'Galat answer (Wrong answer).\n\nKyun galat hai: Trace mein abhi bhi kuch boundary updates ya floor-rounded midpoints missing ya galat hain.\n\nSahi tareeka: Check ho chuke midpoint ko hamesha skip karo—value 31 se chhoti ho toh low = mid + 1, badi ho toh high = mid - 1—phir floor((low + high) / 2) repeat karo (.5 aaye toh round down karo). Jab tak low <= high ho chalao aur final position + total checks likho.',
   hint_2_missing_count:
-    'Check karo ki aapke trace mein har boundary update (low = mid + 1 ya high = mid - 1), har naya mid = floor((low + high) / 2), final zero-based position, aur kul kitne middle elements test kiye—sab saaf likha ho.',
+    'Galat answer (trace adhoora hai).\n\nKyun galat hai: Aap kaafi kareeb ho, par koi zaroori detail (boundary update, midpoint, final index ya total checks) missing hai.\n\nSahi tareeka — yeh chaaron saaf likho:\n• Har boundary update (low = mid + 1 ya high = mid - 1)\n• Har naya mid = floor((low + high) / 2) (odd sum ko round down karke)\n• Target 31 ki final zero-based position\n• Kul kitne middle elements test kiye gaye',
   summary_correct:
-    'Shaandaar! Aapka trace bilkul sahi hai—har midpoint, low/high update, index 5, aur 3 middle elements ka count sab accurate hai.',
+    'Sahi answer (Right answer)! Shaandaar—aapka trace bilkul crystal-clear hai: mids 4 → 6 → 5 sahi order mein check kiye, low = 5 aur high = 5 accurate update kiye, target 31 index 5 par dhoondha, aur saare 3 checks count kiye.',
   solution_requested:
-    'Aapne solution maanga tha. Upar diya gaya verified trace dekho aur samjho ki low, high aur mid range ko kaise chhota karte hain jab tak a[5] == 31 na mil jaye.',
+    'Aapne solution dikhane ko kaha tha. Upar array ke Step 1 / Step 2 / Step 3 buttons aur Right vs. Common Wrong Solutions card dekho—dono sahi tareeka aur common galtiyan clear ho jayengi.',
   solution_turn_limit:
-    'Yeh aakhiri (3rd) turn tha. Upar wale verified trace ko apni koshish se compare karo—khaas kar mid ke liye floor division aur checked midpoint ko exclude karke low/high update karne par dhyaan do.',
+    'Galat answer — yeh aakhiri (3rd) turn tha. Upar array par Steps 1, 2 aur 3 replay karo aur Right vs. Common Wrong Solutions card se apna answer compare karo (floor() rounding aur mid ± 1 updates par khaas dhyaan do).',
 });
+
+export const MISTAKE_DIAGNOSIS = Object.freeze({
+  en: Object.freeze({
+    linear_search:
+      'Wrong answer.\n\nWhy it is wrong: Checking elements one by one from the left is linear search, not binary search—it inspects too many elements and ignores the sorted-order shortcut.\n\nRight way to solve:\n1. Start with low = 0 and high = 8.\n2. Jump straight to the middle using mid = floor((low + high) / 2).\n3. Compare a[mid] with 31 and rule out an entire half (low = mid + 1 or high = mid - 1).\n4. Repeat while low <= high, then list every mid checked, updates, final location, and total count.',
+    ceil_rounding:
+      'Wrong answer.\n\nWhy it is wrong: It looks like you rounded up (ceil) instead of rounding down. This binary search rule strictly uses floor division—for example, 1.5 becomes 1, never 2.\n\nRight way to solve:\n• Recompute each midpoint with mid = floor((low + high) / 2) (always drop the .5 decimal).\n• Compare a[mid] with 31, update low = mid + 1 or high = mid - 1, and list the final position plus total checks.',
+    wrong_direction:
+      'Wrong answer.\n\nWhy it is wrong: Your boundary moved in the opposite direction after comparing with 31. Moving the wrong pointer throws away the half that actually contains the target!\n\nRight way to solve:\n• Because the array is sorted ascending: if a[mid] < 31, the target must be larger (to the right), so set low = mid + 1.\n• If a[mid] > 31, the target must be smaller (to the left), so set high = mid - 1.\n• Recompute mid = floor((low + high) / 2) on the kept side and finish the trace.',
+    no_skip_mid:
+      'Wrong answer.\n\nWhy it is wrong: You kept the checked midpoint inside the next range (low = mid or high = mid). Because a[mid] was already tested and did not match 31, keeping it wastes checks and risks an infinite loop.\n\nRight way to solve:\n• Always step strictly past mid: set low = mid + 1 when a[mid] < 31, or high = mid - 1 when a[mid] > 31.\n• Recompute mid = floor((low + high) / 2) until you find 31, and include final index and total checks.',
+    one_based: SAFE_MESSAGES.hint_1_off_by_one,
+  }),
+  hinglish: Object.freeze({
+    linear_search:
+      'Galat answer (Wrong answer).\n\nKyun galat hai: Left se ek-ek element check karna linear search hai, binary search nahi—isme zyada checks lagte hain aur sorted array ka fayda nahi milta.\n\nSahi tareeka:\n1. low = 0 aur high = 8 se shuru karo.\n2. Seedha beech mein jao: mid = floor((low + high) / 2).\n3. a[mid] ko 31 se compare karke poora ek half skip karo (low = mid + 1 ya high = mid - 1).\n4. Jab tak low <= high ho repeat karo, phir saare mids, updates, final position aur total count likho.',
+    ceil_rounding:
+      'Galat answer (Wrong answer).\n\nKyun galat hai: Lagta hai aapne neeche round down karne ke bajaye upar round up (ceil) kar diya. Binary search mein hamesha floor() use hota hai—jaise 1.5 → 1 hota hai, 2 nahi.\n\nSahi tareeka:\n• Har midpoint mid = floor((low + high) / 2) se nikaalo (.5 decimal hamesha hatao).\n• a[mid] ko 31 se compare karo, low = mid + 1 ya high = mid - 1 update karo, aur final position + total checks likho.',
+    wrong_direction:
+      'Galat answer (Wrong answer).\n\nKyun galat hai: 31 se compare karne ke baad pointer ulti direction mein move ho gaya. Galat pointer move karne se target wala side hi drop ho jaata hai!\n\nSahi tareeka:\n• Array ascending sorted hai: agar a[mid] < 31 ho toh target right mein (bada) hoga → low = mid + 1 karo.\n• Agar a[mid] > 31 ho toh target left mein (chhota) hoga → high = mid - 1 karo.\n• Bachi hui range par phir mid = floor((low + high) / 2) nikaal kar trace poora karo.',
+    no_skip_mid:
+      'Galat answer (Wrong answer).\n\nKyun galat hai: Aapne already checked midpoint ko next range mein hi rakha (low = mid ya high = mid). a[mid] test ho chuka hai, use dobara rakhne se extra checks lagte hain aur infinite loop ka risk hota hai.\n\nSahi tareeka:\n• Hamesha mid ko skip karo: a[mid] < 31 par low = mid + 1, aur a[mid] > 31 par high = mid - 1.\n• Phir mid = floor((low + high) / 2) repeat karke final index aur total checks batao.',
+    one_based: SAFE_MESSAGES_HINGLISH.hint_1_off_by_one,
+  }),
+});
+
+function detectSpecificMistake(text, signals) {
+  const lower = String(text || '').toLowerCase();
+  if (
+    signals.isOneBasedHint ||
+    /\blow\s*=\s*1\b.*\bhigh\s*=\s*9\b|\b1\s*(?:to|-)\s*9\b|\b1-based\b|\bone[- ]based\b/i.test(lower)
+  ) {
+    return 'one_based';
+  }
+  if (
+    /\blinear\b|\bone\s+by\s+one\b|\bek[- ]ek\b|\b3\s*,\s*8\s*,\s*12\s*,\s*17\b|\b0\s*,\s*1\s*,\s*2\s*,\s*3\b/i.test(
+      lower
+    )
+  ) {
+    return 'linear_search';
+  }
+  if (
+    /\bceil(?:ing)?\b|\bround(?:ed|ing)?\s+up\b|\bmid\s*(?:=|:|is)?\s*7\b|\ba\s*\[\s*7\s*\]|\b42\b/i.test(
+      lower
+    )
+  ) {
+    return 'ceil_rounding';
+  }
+  if (
+    /\b(?:low|high)\s*=\s*mid\b(?!\s*[+-]\s*1)|\blow\s*=\s*4\b|\bhigh\s*=\s*6\b/i.test(lower)
+  ) {
+    return 'no_skip_mid';
+  }
+  if (
+    /\bhigh\s*(?:=|:|to|becomes)?\s*3\b|\blow\s*(?:=|:|to|becomes)?\s*7\b|(?:23\s*<\s*31|smaller|chhota)[^.!;\n]{0,30}(?:high\s*=|go\s+left|left\s+half)/i.test(
+      lower
+    )
+  ) {
+    return 'wrong_direction';
+  }
+  return null;
+}
 
 function pickBank(language) {
   return language === 'hinglish' ? SAFE_MESSAGES_HINGLISH : SAFE_MESSAGES;
@@ -104,18 +170,31 @@ export function getSafeMessageForAction(
   }
 
   if (action === 'hint_1') {
+    if (effectiveCategory === 'help_request') {
+      return bank.hint_1_default;
+    }
+
     const gapJoined = gaps.join(' ').toLowerCase();
+    const missingFirstMid =
+      gapJoined.includes('first mid') ||
+      gapJoined.includes('pehla midpoint') ||
+      gapJoined.includes('guidance');
+    const isIndexingGap =
+      gapJoined.includes('one-based') ||
+      gapJoined.includes('1-based') ||
+      gapJoined.includes('zero-based');
+
     const candidates =
-      gapJoined.includes('first mid') || gapJoined.includes('pehla midpoint')
-        ? [bank.hint_1_default, bank.hint_1_off_by_one]
-        : gapJoined.includes('index') || gapJoined.includes('zero')
-          ? [bank.hint_1_off_by_one, bank.hint_1_default]
-          : [bank.hint_1_has_first_mid, bank.hint_1_default];
+      effectiveCategory === 'partial' && !missingFirstMid
+        ? [bank.hint_1_has_first_mid, bank.hint_1_wrong_default]
+        : isIndexingGap
+          ? [bank.hint_1_off_by_one, bank.hint_1_wrong_default]
+          : [bank.hint_1_wrong_default, bank.hint_1_default];
 
     for (const c of candidates) {
       if (!isRepeatedHint(c, previousMessages)) return c;
     }
-    return bank.hint_1_default;
+    return bank.hint_1_wrong_default;
   }
 
   if (action === 'hint_2') {
@@ -141,8 +220,8 @@ export function getSafeMessageForAction(
 
   if (gaps.length > 0) {
     return language === 'hinglish'
-      ? `Observed gap: ${gaps.join('; ')}. Verified trace table dekho ki har step mein boundary checked midpoint ke aage/peeche kaise shift hoti hai.`
-      : `Gap noted: ${gaps.join('; ')}. Review the verified trace table to see how each boundary shifts past the inspected midpoint.`;
+      ? `Galat answer — aapke 3 turns complete ho gaye.\n\nKyun galat/adhoora raha: ${gaps.join('; ')}.\n\nSahi tareeka: Upar array ke Step 1, 2 aur 3 buttons aur Right vs. Common Wrong Solutions card dekho ki floor() se mid kaise nikaalte hain aur mid + 1 / mid - 1 kyun zaroori hai.`
+      : `Wrong answer — that completes your 3 turns.\n\nWhy it was wrong/incomplete: ${gaps.join('; ')}.\n\nRight way to solve: Use the Step 1, 2, and 3 buttons above and check the Right vs. Common Wrong Solutions card to see how floor() rounds mid down and why low = mid + 1 / high = mid - 1 skips the checked element.`;
   }
 
   return bank.solution_turn_limit;
@@ -436,50 +515,83 @@ export function evaluateWithFallback(inputText, session, languageOverride) {
     };
   }
 
+  const mistakeKey = detectSpecificMistake(trimmed, signals);
+  const mistakeBank = isHi ? MISTAKE_DIAGNOSIS.hinglish : MISTAKE_DIAGNOSIS.en;
+  const customMistakeMsg = mistakeKey ? mistakeBank[mistakeKey] : null;
+
   if (signals.evidence.length > 0) {
     const gapSummary = signals.gaps.slice(0, 3);
-    const misconception = signals.isOneBasedHint
-      ? isHi
-        ? 'Zero-based ki jagah 1-based indexing ki galti ho sakti hai.'
-        : 'Possible one-based indexing error instead of zero-based indexing.'
-      : '';
+    const misconception =
+      mistakeKey === 'one_based'
+        ? isHi
+          ? 'Zero-based ki jagah 1-based indexing ki galti ho sakti hai.'
+          : 'Possible one-based indexing error instead of zero-based indexing.'
+        : mistakeKey === 'ceil_rounding'
+          ? isHi
+            ? 'floor() ki jagah round up (ceil) use hua.'
+            : 'Used ceiling (round up) instead of floor division.'
+          : mistakeKey === 'wrong_direction'
+            ? isHi
+              ? 'Comparison ke baad galat boundary move hui.'
+              : 'Moved the opposite boundary after comparing with target 31.'
+            : mistakeKey === 'no_skip_mid'
+              ? isHi
+                ? 'Update karte waqt mid ± 1 skip nahi kiya.'
+                : 'Did not exclude the checked midpoint with mid + 1 or mid - 1.'
+              : '';
     return {
       category: 'partial',
       evidence: signals.evidence,
       gaps: gapSummary,
       misconception,
+      isCustomSafe: Boolean(customMistakeMsg),
       message:
-        session.hintsUsed === 0
+        customMistakeMsg ||
+        (session.hintsUsed === 0
           ? getSafeMessageForAction('hint_1', {
+              effectiveCategory: 'partial',
               gaps: gapSummary,
               previousMessages: session.messages,
               language,
             })
           : getSafeMessageForAction('hint_2', {
+              effectiveCategory: 'partial',
               gaps: gapSummary,
               previousMessages: session.messages,
               language,
-            }),
+            })),
       nextStep: isHi
         ? `Kisi sorted array par poora trace likhne ki practice karo, khaas kar: ${gapSummary[0]}.`
         : `Practice completing the full trace on a sorted array, especially: ${gapSummary[0].toLowerCase()}.`,
     };
   }
 
-  const misconception = signals.isOneBasedHint
-    ? isHi
-      ? 'Zero-based ki jagah 1-based indexing ki galti ho sakti hai.'
-      : 'Possible one-based indexing instead of zero-based indexing.'
-    : isHi
-      ? 'Midpoint trace adhoora ya galat tha.'
-      : 'Incorrect or incomplete midpoint trace.';
+  const misconception =
+    mistakeKey === 'one_based'
+      ? isHi
+        ? 'Zero-based ki jagah 1-based indexing ki galti ho sakti hai.'
+        : 'Possible one-based indexing instead of zero-based indexing.'
+      : mistakeKey === 'linear_search'
+        ? isHi
+          ? 'Binary search ki jagah linear search (ek-ek check) kiya.'
+          : 'Used linear search instead of binary search.'
+        : mistakeKey === 'ceil_rounding'
+          ? isHi
+            ? 'floor() ki jagah upar round (ceil) kiya.'
+            : 'Rounded up (ceil) instead of rounding down with floor().'
+          : isHi
+            ? 'Midpoint trace adhoora ya galat tha.'
+            : 'Incorrect or incomplete midpoint trace.';
 
   return {
     category: 'incorrect',
     evidence: [],
     gaps: signals.gaps.slice(0, 3),
     misconception,
-    message: session.hintsUsed === 0 ? bank.hint_1_default : bank.hint_2_default,
+    isCustomSafe: Boolean(customMistakeMsg),
+    message:
+      customMistakeMsg ||
+      (session.hintsUsed === 0 ? bank.hint_1_wrong_default : bank.hint_2_default),
     nextStep: isHi
       ? 'mid = floor((low + high) / 2) nikaalna aur checked midpoint ko chhod kar low/high update karna revise karo.'
       : 'Review how mid = floor((low + high) / 2) is calculated and how low/high exclude the checked midpoint.',

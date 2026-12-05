@@ -22,6 +22,21 @@ export const UI_COPY = {
     fallbackTitle: 'Fallback mode',
     fallbackBody:
       'The AI service was temporarily unavailable for a turn, so verified rule-based guidance was used.',
+    staticModeTitle: 'Static browser mode (GitHub Pages ready)',
+    staticModeBody:
+      'No backend server detected—running the verified rule-based binary search tutor directly in your browser with all 3 turns, leak-free hints, and explanations.',
+    wrongAnswerTag: 'Wrong answer',
+    incompleteTag: 'Wrong · incomplete',
+    rightAnswerTag: 'Right answer',
+    rightVsWrongKicker: 'Answer breakdown · Learn from mistakes',
+    rightVsWrongHeading: 'Right solution vs. common wrong solutions',
+    rightVsWrongSub: 'Why each wrong approach fails and the exact way to solve it',
+    rightSolutionTitle: 'Right Solution: Index 5 in 3 inspections (mids 4 → 6 → 5)',
+    rightSolutionSummary:
+      'Start with zero-based low = 0, high = 8. Always round down with floor((low + high) / 2), compare a[mid] with 31, and skip the tested index using mid + 1 or mid - 1 while low <= high.',
+    commonWrongHeading: '5 common wrong answers — and how to fix them',
+    whyWrongLabel: 'Why wrong:',
+    rightWayLabel: 'Right way:',
     arrayKickerActive: 'Sorted array · Zero-indexed · 9 distinct elements',
     arrayKickerEnded: 'Verified solution replay · Engine state',
     arrayHeading: 'Trace binary search to locate the target',
@@ -92,6 +107,22 @@ export const UI_COPY = {
     formulaFound: 'found',
     timeLabel: 'Time',
     spaceLabel: 'Iterative space',
+    whyItWorksHeading: 'Why binary search is fast',
+    whyItWorksItems: [
+      {
+        title: 'Dictionary trick:',
+        body: 'Because the array is sorted, one middle check rules out half of the remaining boxes.',
+      },
+      {
+        title: 'Skip mid (±1):',
+        body: 'You already tested a[mid], so setting mid + 1 or mid - 1 avoids re-checking it.',
+      },
+      {
+        title: 'Round down:',
+        body: 'floor() always drops any .5 decimal (for example, 1.5 → 1).',
+      },
+    ],
+    stepWhyLabel: 'Why this step works',
     includeHeading: 'Include in a complete answer',
     requiredItems: [
       'Each middle index (mid) inspected in order',
@@ -118,6 +149,21 @@ export const UI_COPY = {
     fallbackTitle: 'Fallback mode',
     fallbackBody:
       'AI service ek turn ke liye busy thi, isliye verified rule-based Hinglish guidance di gayi hai.',
+    staticModeTitle: 'Static browser mode (GitHub Pages ready)',
+    staticModeBody:
+      'Backend server nahi mila—verified rule-based binary search tutor seedha aapke browser mein chal raha hai (3 turns, progressive hints aur full explanations ke saath).',
+    wrongAnswerTag: 'Galat answer',
+    incompleteTag: 'Galat · adhoora',
+    rightAnswerTag: 'Sahi answer',
+    rightVsWrongKicker: 'Answer breakdown · Galtiyon se seekho',
+    rightVsWrongHeading: 'Sahi solution vs. common galat solutions',
+    rightVsWrongSub: 'Har galat tareeka kyun fail hota hai aur solve karne ka sahi step kya hai',
+    rightSolutionTitle: 'Sahi Solution: Index 5, sirf 3 checks mein (mids 4 → 6 → 5)',
+    rightSolutionSummary:
+      'Zero-based low = 0, high = 8 se shuru karo. Hamesha floor((low + high) / 2) se neeche round down karo, a[mid] ko 31 se compare karo, aur tested mid ko mid + 1 ya mid - 1 se skip karo jab tak low <= high ho.',
+    commonWrongHeading: '5 common galat answers — aur unhe theek karne ka tareeka',
+    whyWrongLabel: 'Kyun galat:',
+    rightWayLabel: 'Sahi tareeka:',
     arrayKickerActive: 'Sorted array · Zero-indexed · 9 alag elements',
     arrayKickerEnded: 'Verified solution replay · Engine state',
     arrayHeading: 'Target dhoondhne ke liye binary search trace karo',
@@ -188,6 +234,22 @@ export const UI_COPY = {
     formulaFound: 'mil gaya!',
     timeLabel: 'Time',
     spaceLabel: 'Space',
+    whyItWorksHeading: 'Binary search fast kyun hota hai?',
+    whyItWorksItems: [
+      {
+        title: 'Dictionary trick:',
+        body: 'Array sorted hota hai, isliye ek middle check se aadhe boxes ek saath skip ho jaate hain.',
+      },
+      {
+        title: 'mid ko skip (±1):',
+        body: 'a[mid] already check ho chuka hai, isliye mid + 1 ya mid - 1 se dobara check nahi karna padta.',
+      },
+      {
+        title: 'Neeche round down:',
+        body: 'floor() hamesha .5 decimal hata deta hai (jaise 1.5 → 1).',
+      },
+    ],
+    stepWhyLabel: 'Is step ka logic samjho',
     includeHeading: 'Complete answer mein yeh zaroor likho',
     requiredItems: [
       'Har middle index (mid) sahi order mein',

@@ -184,3 +184,19 @@ This repository deploys as a **single Web Service** where Express serves both `/
 1. Push the repository including `render.yaml`.
 2. In Render, click **New → Blueprint**, select the repository, and approve.
 3. Enter your `GEMINI_API_KEY` when prompted (marked `sync: false` in `render.yaml`) and deploy.
+
+## GitHub Pages Deploy Steps (Static Hosting)
+
+This project also runs cleanly on **GitHub Pages** without a Node server:
+- `vite.config.ts` uses `base: './'` so JS/CSS bundles resolve correctly under `https://<username>.github.io/<repo>/`.
+- `.github/workflows/deploy-pages.yml` automatically builds `dist/` and deploys to GitHub Pages on every push to `main`.
+- `public/.nojekyll` prevents Jekyll from ignoring built asset paths.
+- When no `/api` backend responds (e.g., on GitHub Pages), `client/src/api.js` automatically switches to `client/src/staticEngine.js`—the exact same pure 3-turn state machine, mistake diagnosis, leak guard, and English/Hinglish explanations running locally in the browser (zero API keys exposed).
+
+**To publish on GitHub Pages:**
+1. Push this repository to your GitHub repo (`https://github.com/Prince071845/<repo-name>`).
+2. Open **Settings → Pages** in your GitHub repository.
+3. Under **Build and deployment → Source**, choose **GitHub Actions**.
+4. Wait ~1 minute for the **Deploy to GitHub Pages** workflow to finish and open the live URL.
+5. *(Optional)* To connect a live Gemini backend hosted on Render while serving the frontend from GitHub Pages, set the repository build variable `VITE_API_BASE_URL` to your Render URL (e.g., `https://your-app.onrender.com`).
+
