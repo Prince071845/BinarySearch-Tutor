@@ -1,0 +1,6 @@
+{
+  "name": "Binary Search Tutor",
+  "description": "A Socratic binary search tutor guiding learners through a 3-turn trace with progressive hints, an interactive scratchpad array, and an evidence-based summary.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
